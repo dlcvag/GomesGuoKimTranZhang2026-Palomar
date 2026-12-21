@@ -1,0 +1,121 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+project:
+  name: "Newton's Method and Policy Iterations for Viscous Hamilton--Jacobi Equations (main_short.tex)"
+  description: >-
+    Standalone Lean 4 formalization of Sections 2--7 of the revised manuscript
+    main_short.tex of "Newton's Method and Policy Iterations for Viscous
+    Hamilton--Jacobi Equations" by Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim,
+    Hung V. Tran, and Yuming P. Zhang. Twenty-three main statements are
+    specified in Challenge.lean (importing only Mathlib) and proved without
+    sorry in Solution.lean: smooth Hamiltonian truncation and Newton-step
+    well-posedness (Remarks 2 and 3); global L-infinity exponential convergence
+    and local quadratic convergence in parabolic Holder norms (Theorems 3.1 and
+    3.2); classical policy iteration coincidence and convergence (Lemma 4.1 and
+    Corollary 4.2); local quadratic convergence for uniformly parabolic fully
+    nonlinear equations (Theorem 5.1); spatial smoothing, small-viscosity
+    uniform linear estimates, heat Duhamel gradient Holder bounds, residual
+    identity, one-step Nash--Moser estimate with explicit continuous residual
+    extension, and small-viscosity Nash--Moser convergence criterion with
+    isotropic C_b^{m+6} initial guess (Theorem 6.1, Lemmas 6.2--6.5 and 6.7,
+    Corollary 6.6, Proposition 6.8); and deterministic a posteriori PINN
+    residual energy certificates on the periodic torus with exponential-weight
+    constant sqrt(2) * exp((1 + B^2) * T / 2) (Lemmas 7.1--7.3, Theorem 7.4,
+    and Remark after Theorem 7.4). Section 8 numerical experiments are out of
+    scope.
+  authors:
+    - "Diogo A. Gomes"
+    - "Xiaoqin Guo"
+    - "Yeoneung Kim"
+    - "Hung V. Tran"
+    - "Yuming P. Zhang"
+  responsible_maintainers:
+    - "Diogo A. Gomes"
+  license: "Apache-2.0"
+
+classification:
+  msc2020: ["35F21", "49L25", "65M12", "65N99"]
+
+sources:
+  - title: "Newton's Method and Policy Iterations for Viscous Hamilton--Jacobi Equations"
+    authors:
+      - "Diogo A. Gomes"
+      - "Xiaoqin Guo"
+      - "Yeoneung Kim"
+      - "Hung V. Tran"
+      - "Yuming P. Zhang"
+    id: "https://arxiv.org/abs/2611.15678"
+    type: "other"
+    relationship: "formalizes"
+    year: 2026
+    license: "Apache-2.0"
+    author_endorsement: "not-contacted"
+    source_category: "other"
+    location: >-
+      Remarks 2 and 3, Theorems 3.1 and 3.2, Lemma 4.1, Corollary 4.2,
+      Theorem 5.1, Theorem 6.1, Lemmas 6.2--6.5, Corollary 6.6, Lemma 6.7,
+      Proposition 6.8, Lemmas 7.1--7.3, Theorem 7.4, and Remark after
+      Theorem 7.4.
+    note: >-
+      Formalized from the authors' revised manuscript main_short.tex
+      (SHA-256 f26cf775640e2667ec4b8012f398120a4a38129c5cb3d7ce3bdca5ae1f5327a2),
+      independent of the earlier arxiv:2611.15678v1 formalization. Section 8
+      (numerical experiments) is not formalized.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+    note: >-
+      Vendors the 22 transitive PaperLib modules used by the proofs from
+      rev 91adefe6461210c45db016e24d90cbff62062886 under NewtonViscousHJ/PaperLib/.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: >-
+    All 23 target statements listed in comparator.json covering Sections 2--7
+    of main_short.tex, plus their complete proof development and vendored
+    PaperLib dependency cone. Intentional proof holes in Challenge.lean are
+    separate from the sorry-free Solution.lean proofs.
+
+review:
+  status: "agent-reviewed"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini 4"]
+      framework: "Antigravity"
+      tool_setup: >-
+        Formalization adapted for full proof fidelity to main_short.tex,
+        independent Challenge specification, Bridge layer, and packaging
+        prepared by Antigravity agents with Lean compiler feedback.
+    - method: "manual"
+      tool_setup: >-
+        Diogo A. Gomes provided the revised manuscript main_short.tex and
+        supervised the scope and packaging.
+  notes: >-
+    AI contributions are credited here rather than as human authorship.
+
+fidelity:
+  divergences: >-
+    Challenge.lean imports only Mathlib and defines the parabolic Holder spaces
+    IsInitC2Alpha and IsParabolicC2Holder directly on raw functions with the
+    explicit paper norm parabolicC2Norm; NewtonViscousHJ/Bridge.lean proves
+    exact equivalence to TauCeti's CkHolderSpace and ParabolicC2HolderSpace
+    used inside the proofs. Theorems 3.2 and 5.1 and Corollary 4.2 are stated
+    directly in parabolicC2Norm. Lemma 6.4 explicitly returns jointly
+    continuous spatial derivatives through order s (HasContBoundedSpatialDerivs)
+    via the revised comparison + Lemma 6.5 Holder + interpolation Cauchy limit
+    (non-circularly). Proposition 6.8 formalizes the explicit continuous
+    extension residualExtension agreeing with viscousResidual on (0, T].
+    Theorem 6.1 uses the isotropic C_b^{m+6} predicate IsotropicCb with
+    Hamiltonian regularity HamLocalSmooth n (m + 6) H, the rescaled Step 2
+    quantity Y_i, and the two-term Step 3 residual bound. Lemma 7.1 uses the
+    exponential-weight test function 2 exp(-At) z (A = 1 + B^2) with exact
+    constant sqrt(2) * exp((1 + B^2) * T / 2). Section 8 numerical experiments
+    are out of scope.
