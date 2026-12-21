@@ -11,9 +11,9 @@ import NewtonViscousHJ.Bridge
 /-!
 # Main Theorems (Proof-Bearing Counterpart of `Challenge.lean`)
 
-Proves all 23 target theorems from `Challenge.lean` under their exact names and signatures in
-`namespace NewtonViscousHJ`, with zero `sorry`, by delegating through `NewtonViscousHJ.Bridge`
-to the verified proof development in `NewtonViscousHJ.Proofs.*`.
+This module proves the six statements in `Challenge.lean` and the supporting results
+from Sections 2--7. The proofs use `NewtonViscousHJ.Bridge` to connect the specification
+to the development in `NewtonViscousHJ.Proofs.*`.
 -/
 
 noncomputable section
@@ -25,7 +25,7 @@ open scoped BigOperators ContDiff InnerProductSpace NNReal Real
 
 open NewtonViscousHJ.Bridge
 
-/-! ## Target Theorems (Sections 2--7 of `main_short.tex`) -/
+/-! ## Main results and supporting results from Sections 2--7 -/
 
 /-- **Remark 2** (`\ref{truncatedham}`, `main_short.tex:467-481`): smooth `p`-cutoff modification
 satisfying `ModifiedHam` and agreeing with `H` on `‖p‖ ≤ 2 C₀ + 1`. -/
@@ -53,20 +53,18 @@ theorem remark_3_newtonStep_exists_unique
   have huniq := toXT_newtonStep_eq (hT := hT) hα₀ hα₁ hH hg hu hv'
   rw [← xtToFun_toXT_eq_on (hT := hT) hv'.1 x ht, huniq]
 
-/-- **Theorem 3.1** (`\ref{thm:main1}`, `main_short.tex:556-568`): global `L^∞` exponential
-convergence of Newton's method under a global bound `‖D_p H‖ ≤ M₁`. -/
+/-- **Theorem 3.1** (`thm:main1`). Newton iterates converge geometrically in `L^∞`.
+The constant depends only on `T` and the global bound `M₁` on `‖D_p H‖`. -/
 theorem theorem_3_1_global_Linfty_convergence
     {T M₁ : ℝ} (hT : 0 < T) (hM₁ : 0 ≤ M₁) :
     ∃ C_T : ℝ, 0 < C_T ∧ ∀ {n : ℕ} {α : ℝ≥0}, 0 < α → α < 1 →
-      ∀ {H : Euc n → Euc n → ℝ}, AssumpA2 H →
-      (∀ x p : Euc n, ‖gradP H x p‖ ≤ M₁) →
+      ∀ {H : Hamiltonian n}, AssumpA2 H → (∀ x p, ‖gradP H x p‖ ≤ M₁) →
       ∀ {g : Euc n → ℝ}, IsInitC2Alpha n α g →
-      ∀ {u : Euc n → ℝ → ℝ}, IsClassicalHJBSol n T α H g u →
-      ∀ {uSeq : ℕ → Euc n → ℝ → ℝ}, IsNewtonSeq n T α H g uSeq →
-      (∀ x : Euc n, uSeq 0 x 0 = g x) →
-      ∀ k : ℕ, 1 ≤ k →
-        spatialSupNorm n T (fun x t ↦ uSeq k x t - u x t) ≤
-          C_T * gradSupNorm n T (fun x t ↦ uSeq 0 x t - u x t) * (2 : ℝ) ^ (-(k : ℤ)) := by
+      ∀ {u : ValueFn n}, IsClassicalHJBSol n T α H g u →
+      ∀ {uSeq : ℕ → ValueFn n}, IsNewtonSeq n T α H g uSeq → HasInitialTrace g (uSeq 0) →
+      ∀ k : ℕ, 1 ≤ k → spatialSupNorm n T (uSeq k - u) ≤
+        C_T * gradSupNorm n T (uSeq 0 - u) * (2 : ℝ) ^ (-(k : ℤ)) := by
+  dsimp only [Pi.sub_def]
   obtain ⟨C_T, hCT, hmain⟩ :=
     Papers.newton_viscous_hj_short.theorem_3_1_global_Linfty_convergence hT hM₁
   refine ⟨C_T, hCT, fun {n} {α} hα₀ hα₁ {H} hH hDp {g} hg {u} hu {uSeq} hseq hinit k hk ↦ ?_⟩
@@ -126,28 +124,23 @@ theorem theorem_3_1_of_modifiedHam
   obtain ⟨C_T, hCT, hmain⟩ := theorem_3_1_global_Linfty_convergence hT hM₁
   exact ⟨C_T, hCT, hmain hα₀ hα₁ hH.toAssumpA2 (fun x p ↦ (hDp x p).1) hg hu hseq hinit⟩
 
-/-- **Theorem 3.2** (`\ref{thm:main2}`, `main_short.tex:656-737`): local quadratic convergence
-of Newton's method in the parabolic Hölder norm `parabolicC2Norm`. -/
+/-- **Theorem 3.2** (`thm:main2`). Newton's method converges locally quadratically
+in the parabolic Hölder norm `parabolicC2Norm`. -/
 theorem theorem_3_2_local_quadratic_convergence
     {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
-    {H : Euc n → Euc n → ℝ} (hH : AssumpA2 H)
-    {g : Euc n → ℝ} (hg : IsInitC2Alpha n α g)
-    {u : Euc n → ℝ → ℝ} (hu : IsClassicalHJBSol n T α H g u) :
-    ∃ C_star δ₀ : ℝ, 0 < C_star ∧ 0 < δ₀ ∧
-      ∀ {uSeq : ℕ → Euc n → ℝ → ℝ}, IsNewtonSeq n T α H g uSeq →
-        (∀ x : Euc n, uSeq 0 x 0 = g x) →
-        parabolicC2Norm n T α (fun x t ↦ uSeq 0 x t - u x t) ≤ δ₀ →
-        (∀ k : ℕ,
-          parabolicC2Norm n T α (fun x t ↦ uSeq (k + 1) x t - u x t) ≤
-            C_star * (parabolicC2Norm n T α (fun x t ↦ uSeq k x t - u x t)) ^ 2) ∧
-        (∀ k : ℕ,
-          parabolicC2Norm n T α (fun x t ↦ uSeq k x t - u x t) ≤
-            C_star⁻¹ * (C_star * parabolicC2Norm n T α (fun x t ↦ uSeq 0 x t - u x t)) ^
-              (2 ^ k)) := by
-  obtain ⟨δ₀, C_star, hδ, hC, hmain⟩ :=
+    {H : Hamiltonian n} (hH : AssumpA2 H) {g : Euc n → ℝ} (hg : IsInitC2Alpha n α g)
+    {u : ValueFn n} (hu : IsClassicalHJBSol n T α H g u) :
+    ∃ C_star δ₀ : ℝ, 0 < C_star ∧ 0 < δ₀ ∧ δ₀ ≤ 1 ∧ C_star * δ₀ ≤ 1 / 2 ∧
+      ∀ {uSeq : ℕ → ValueFn n}, IsNewtonSeq n T α H g uSeq → HasInitialTrace g (uSeq 0) →
+        let e (k : ℕ) := parabolicC2Norm n T α (uSeq k - u)
+        e 0 ≤ δ₀ →
+        (∀ k : ℕ, e (k + 1) ≤ C_star * (e k) ^ 2) ∧
+        (∀ k : ℕ, e k ≤ C_star⁻¹ * (C_star * e 0) ^ (2 ^ k)) := by
+  dsimp only [Pi.sub_def]
+  obtain ⟨δ₀, C_star, hδ, hC, hδ₁, hCδ, hmain⟩ :=
     Papers.newton_viscous_hj_short.theorem_3_2_local_quadratic_convergence_paperNorm
       hT hα₀ hα₁ ((assumpA2_iff H).mp hH) (isClassicalHJBSol_toXT (hT := hT) hg hu)
-  refine ⟨C_star, δ₀, hC, hδ, fun {uSeq} hseq hinit hsmall ↦ ?_⟩
+  refine ⟨C_star, δ₀, hC, hδ, hδ₁, hCδ, fun {uSeq} hseq hinit hsmall ↦ ?_⟩
   have ⟨hall, heq_seq⟩ := isNewtonSeq_toXT (hT := hT) hα₀ hα₁ hH hg hseq
   have hnorm : ∀ k, parabolicC2Norm n T α (fun x t ↦ uSeq k x t - u x t) =
       Papers.newton_viscous_hj_short.paperXTNorm
@@ -155,7 +148,7 @@ theorem theorem_3_2_local_quadratic_convergence
           (toInitSpace hg) (toXT hT hseq.1) k - toXT hT hu.mem_XT) := fun k ↦ by
     rw [parabolicC2Norm_eq_paperXTNorm (hT := hT) (isParabolicC2Holder_sub (hT := hT)
       (hall k) hu.mem_XT), toXT_sub (hall k) hu.mem_XT, heq_seq k (hall k)]
-  have hres := hmain.2.2 (spatialTrace_toXT_eq (hT := hT) hg hseq.1 hinit)
+  have hres := hmain (spatialTrace_toXT_eq (hT := hT) hg hseq.1 hinit)
     (by simpa only [hnorm 0, Papers.newton_viscous_hj_short.newtonSeq_zero] using hsmall)
   exact ⟨fun k ↦ by simpa only [hnorm] using hres.1 k,
     fun k ↦ by simpa only [hnorm, Papers.newton_viscous_hj_short.newtonSeq_zero] using hres.2 k⟩
@@ -183,11 +176,11 @@ theorem lemma_4_1_step_coeff_eq
 /-- **Lemma 4.1** (`main_short.tex:770-806`): classical policy iteration coincides with Newton's
 method at every step. -/
 theorem lemma_4_1_policy_eq_newton
-    {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
+    {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0} (_hα₀ : 0 < α) (_hα₁ : α < 1)
     {A : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
     {H : Euc n → Euc n → ℝ} (hH : AssumpA2 H)
     {c : Euc n → A → ℝ} {b : Euc n → A → Euc n} (hrep : ControlRep A H c b)
-    {g : Euc n → ℝ} (hg : IsInitC2Alpha n α g)
+    {g : Euc n → ℝ} (_hg : IsInitC2Alpha n α g)
     {a : ℕ → Euc n → ℝ → A} {u : ℕ → Euc n → ℝ → ℝ}
     (hpol : IsPolicyIterationSeq n T α c b g a u) :
     (∀ (k : ℕ) (x : Euc n), ∀ t ∈ Icc (0 : ℝ) T, ∀ q : Euc n,
@@ -206,78 +199,137 @@ theorem lemma_4_1_policy_eq_newton
       ((hH.smooth.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)) _
     exact lemma_4_1_step_coeff_eq hrep hdiff (hpol.2 k) x t ht q
   refine ⟨hcoeff, (hpol.1 0).1, fun k ↦ ?_⟩
-  refine ⟨(hpol.1 (k + 1)).1, (hpol.1 (k + 1)).2.1, fun x t ht ↦ ?_⟩
-  have hc := hcoeff k x t ht (spatialGradVec (u (k + 1)) x t)
+  refine isNewtonStep_of_interior hT hH (hpol.1 k).1 (hpol.1 (k + 1)).1
+    (hpol.1 (k + 1)).2.1 ?_
+  intro x t ht
+  have hc := hcoeff k x t (Ioo_subset_Icc_self ht) (spatialGradVec (u (k + 1)) x t)
   rw [real_inner_comm (spatialGradVec (u (k + 1)) x t) (b x (a (k + 1) x t))] at hc
   linarith [(hpol.1 (k + 1)).2.2 x t ht, hc]
 
-/-- **Corollary 4.2** (`\ref{cor:policy-convergence}`, `main_short.tex:808-827`): global `L^∞`
-and local quadratic convergence of classical policy iteration. -/
-theorem corollary_4_2_policy_convergence
+/-- Extend an evaluated policy by choosing minimizing actions and solving the corresponding
+Newton problems. Only the initial evaluation has to be supplied. -/
+private lemma policyIteration_exists
     {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
     {A : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
     {H : Euc n → Euc n → ℝ} (hH : AssumpA2 H)
     {c : Euc n → A → ℝ} {b : Euc n → A → Euc n} (hrep : ControlRep A H c b)
     {g : Euc n → ℝ} (hg : IsInitC2Alpha n α g)
-    {u_sol : Euc n → ℝ → ℝ} (hu_sol : IsClassicalHJBSol n T α H g u_sol) :
-    (∃ C_T : ℝ, 0 < C_T ∧ ∀ {a : ℕ → Euc n → ℝ → A} {u : ℕ → Euc n → ℝ → ℝ},
-      IsPolicyIterationSeq n T α c b g a u →
-      IsNewtonSeq n T α H g u ∧
-      (∀ k : ℕ, 1 ≤ k →
-        spatialSupNorm n T (fun x t ↦ u k x t - u_sol x t) ≤
-          C_T * gradSupNorm n T (fun x t ↦ u 0 x t - u_sol x t) * (2 : ℝ) ^ (-(k : ℤ)))) ∧
-    (∃ δ₀ C_star : ℝ, 0 < δ₀ ∧ 0 < C_star ∧
-      ∀ {a : ℕ → Euc n → ℝ → A} {u : ℕ → Euc n → ℝ → ℝ},
-        IsPolicyIterationSeq n T α c b g a u →
-        parabolicC2Norm n T α (fun x t ↦ u 0 x t - u_sol x t) ≤ δ₀ →
-        (∀ k : ℕ,
-          parabolicC2Norm n T α (fun x t ↦ u (k + 1) x t - u_sol x t) ≤
-            C_star * (parabolicC2Norm n T α (fun x t ↦ u k x t - u_sol x t)) ^ 2) ∧
-        (∀ k : ℕ,
-          parabolicC2Norm n T α (fun x t ↦ u k x t - u_sol x t) ≤
-            C_star⁻¹ * (C_star * parabolicC2Norm n T α (fun x t ↦ u 0 x t - u_sol x t)) ^
-              (2 ^ k))) := by
-  obtain ⟨⟨C_T, hCT, _hglob⟩, _hloc⟩ :=
-    Papers.newton_viscous_hj_short.corollary_4_2_policy_convergence hT hα₀ hα₁
-      ((assumpA2_iff H).mp hH) ((controlRep_iff H c b).mp hrep)
-      (isClassicalHJBSol_toXT (hT := hT) hg hu_sol)
-  obtain ⟨M_b, hMb, hbdd_b⟩ := hrep.b_bdd
-  have hDp_bdd : ∀ x p : Euc n, ‖gradP H x p‖ ≤ M_b := fun x p ↦ by
+    {a₀ : Euc n → ℝ → A} {u₀ : Euc n → ℝ → ℝ} (hi : IsPolicyEvalSol n T α c b g a₀ u₀) :
+    ∃ (a : ℕ → Euc n → ℝ → A) (u : ℕ → Euc n → ℝ → ℝ),
+      a 0 = a₀ ∧ u 0 = u₀ ∧ IsPolicyIterationSeq n T α c b g a u := by
+  let V := {v : Euc n → ℝ → ℝ // IsParabolicC2Holder n T α v}
+  choose step hstep using fun v : V ↦
+    remark_3_newtonStep_exists_unique hT hα₀ hα₁ hH hg v.property
+  let seq : ℕ → V := Nat.rec ⟨u₀, hi.1⟩ fun _ v ↦ ⟨step v, (hstep v).1.1⟩
+  let u := fun k ↦ (seq k).val
+  have hn : ∀ k, IsNewtonStep n T α H g (u k) (u (k + 1)) := fun k ↦ (hstep (seq k)).1
+  choose sel hsel using fun x p ↦ (hrep.inf_eq x p).2
+  let a : ℕ → Euc n → ℝ → A
+    | 0 => a₀
+    | k + 1 => fun x t ↦ sel x (spatialGradVec (u k) x t)
+  have hmin : ∀ k, IsMinimizingSelector T c b (u k) (a (k + 1)) := by
+    intro k x t _ a'
+    exact (hsel x (spatialGradVec (u k) x t)).symm.le.trans ((hrep.inf_eq x _).1 a')
+  refine ⟨a, u, rfl, rfl, ?_, hmin⟩
+  rintro (_ | k)
+  · exact hi
+  refine ⟨(hn k).1, (hn k).2.1, ?_⟩
+  intro x t ht
+  have hdiff : ∀ y : Euc n, ∀ s ∈ Icc (0 : ℝ) T,
+      DifferentiableAt ℝ (H y) (spatialGradVec (u k) y s) := fun y s _ ↦
+    ((hH.smooth.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num)) _
+  have ht' := Ioo_subset_Icc_self ht
+  have hc := lemma_4_1_step_coeff_eq hrep hdiff (hmin k) x t ht' (spatialGradVec (u (k + 1)) x t)
+  rw [real_inner_comm (spatialGradVec (u (k + 1)) x t) (b x (a (k + 1) x t))] at hc
+  linarith [(hn k).2.2 x t ht', hc]
+
+/-- **Corollary 4.2** (`cor:policy-convergence`). An evaluated policy extends to a sequence.
+Its values agree on the slab with every Newton sequence from the same starting value.
+The global constant depends only on `T` and a bound `M₁` for `D_p H` or the control drift. -/
+theorem corollary_4_2_policy_convergence
+    {T M₁ : ℝ} (hT : 0 < T) (hM₁ : 0 ≤ M₁) :
+    ∃ C_T : ℝ, 0 < C_T ∧ ∀ {n : ℕ} {α : ℝ≥0}, 0 < α → α < 1 →
+      ∀ {A : Type*} [MetricSpace A] [CompactSpace A] [Nonempty A]
+        {H : Hamiltonian n}, AssumpA2 H →
+      ∀ {c : Euc n → A → ℝ} {b : Euc n → A → Euc n}, ControlRep A H c b →
+      ∀ {g : Euc n → ℝ}, IsInitC2Alpha n α g →
+      ∀ {u_sol : ValueFn n}, IsClassicalHJBSol n T α H g u_sol →
+      (∀ {a₀ : Euc n → ℝ → A} {u₀ : ValueFn n}, IsPolicyEvalSol n T α c b g a₀ u₀ →
+        ∃ (a : ℕ → Euc n → ℝ → A) (u : ℕ → ValueFn n),
+          a 0 = a₀ ∧ u 0 = u₀ ∧ IsPolicyIterationSeq n T α c b g a u) ∧
+      ∃ δ₀ C_star : ℝ, 0 < δ₀ ∧ 0 < C_star ∧ δ₀ ≤ 1 ∧ C_star * δ₀ ≤ 1 / 2 ∧
+        ∀ {a : ℕ → Euc n → ℝ → A} {u : ℕ → ValueFn n},
+          IsPolicyIterationSeq n T α c b g a u →
+          IsNewtonSeq n T α H g u ∧
+          (∀ {v : ℕ → ValueFn n}, IsNewtonSeq n T α H g v →
+            (∀ x, ∀ t ∈ Icc 0 T, v 0 x t = u 0 x t) →
+            ∀ k x, ∀ t ∈ Icc 0 T, v k x t = u k x t) ∧
+          (((∀ x p, ‖gradP H x p‖ ≤ M₁) ∨ (∀ x a, ‖b x a‖ ≤ M₁)) →
+            ∀ k : ℕ, 1 ≤ k → spatialSupNorm n T (u k - u_sol) ≤
+              C_T * gradSupNorm n T (u 0 - u_sol) * (2 : ℝ) ^ (-(k : ℤ))) ∧
+          (let e (k : ℕ) := parabolicC2Norm n T α (u k - u_sol)
+           e 0 ≤ δ₀ →
+           (∀ k : ℕ, e (k + 1) ≤ C_star * (e k) ^ 2) ∧
+           (∀ k : ℕ, e k ≤ C_star⁻¹ * (C_star * e 0) ^ (2 ^ k))) := by
+  obtain ⟨C_T, hCT, hglob⟩ := theorem_3_1_global_Linfty_convergence hT hM₁
+  refine ⟨C_T, hCT, ?_⟩
+  intro n α hα₀ hα₁ A _ _ _ H hH c b hrep g hg u_sol hu_sol
+  obtain ⟨C_star, δ₀, hCs, hδ₀, hδ₁, hCδ, hloc⟩ :=
+    theorem_3_2_local_quadratic_convergence hT hα₀ hα₁ hH hg hu_sol
+  refine ⟨fun {_ _} hi ↦ policyIteration_exists hT hα₀ hα₁ hH hrep hg hi,
+    δ₀, C_star, hδ₀, hCs, hδ₁, hCδ, ?_⟩
+  intro a u hpol
+  have hnewt := (lemma_4_1_policy_eq_newton hT hα₀ hα₁ hH hrep hg hpol).2
+  refine ⟨hnewt, ?_, ?_, hloc hnewt (hpol.1 0).2.1⟩
+  · intro v hv hinit k
+    induction k with
+    | zero => exact hinit
+    | succ k ih =>
+      have hstep : IsNewtonStep n T α H g (u k) (v (k + 1)) := by
+        obtain ⟨hreg, hi, heq⟩ := hv.2 k
+        refine ⟨hreg, hi, ?_⟩
+        intro x t ht
+        have hgrad : spatialGradVec (v k) x t = spatialGradVec (u k) x t := by
+          unfold spatialGradVec
+          rw [show (fun y ↦ v k y t) = (fun y ↦ u k y t) from funext (fun y ↦ ih y t ht)]
+        simpa only [hgrad] using heq x t ht
+      obtain ⟨w, _, huniq⟩ :=
+        remark_3_newtonStep_exists_unique hT hα₀ hα₁ hH hg (hpol.1 k).1
+      exact fun x t ht ↦ (huniq _ hstep x t ht).trans (huniq _ (hnewt.2 k) x t ht).symm
+  · intro hbound
+    refine hglob hα₀ hα₁ hH ?_ hg hu_sol hnewt (hpol.1 0).2.1
+    rcases hbound with hDp | hb
+    · exact hDp
+    intro x p
     rw [gradP_eq]
     exact Papers.newton_viscous_hj_short.ControlRep.norm_gradP_le
-      ((controlRep_iff H c b).mp hrep) hbdd_b
+      ((controlRep_iff H c b).mp hrep) hb
       (fun y ↦ (hH.smooth.comp (contDiff_const.prodMk contDiff_id)).differentiable (by norm_num))
       x p
-  obtain ⟨C_g, hCg, hglob⟩ := theorem_3_1_global_Linfty_convergence hT hMb
-  obtain ⟨C_star, δ₀, hCs, hδ₀, hloc⟩ :=
-    theorem_3_2_local_quadratic_convergence hT hα₀ hα₁ hH hg hu_sol
-  refine ⟨⟨C_g, hCg, fun {a} {u} hpol ↦ ?_⟩, ⟨δ₀, C_star, hδ₀, hCs, fun {a} {u} hpol hsm ↦ ?_⟩⟩
-  · have hnewt := (lemma_4_1_policy_eq_newton hT hα₀ hα₁ hH hrep hg hpol).2
-    exact ⟨hnewt, hglob hα₀ hα₁ hH hDp_bdd hg hu_sol hnewt (hpol.1 0).2.1⟩
-  · have hnewt := (lemma_4_1_policy_eq_newton hT hα₀ hα₁ hH hrep hg hpol).2
-    exact hloc hnewt (hpol.1 0).2.1 hsm
 
-/-- **Theorem 5.1** (`\ref{thm:main3}`, `main_short.tex:915-978`): local quadratic convergence
-of Newton's method for uniformly parabolic fully nonlinear equations. -/
+/-- **Theorem 5.1** (`thm:main3`). Newton's method converges locally quadratically
+for uniformly parabolic fully nonlinear equations. -/
 theorem theorem_5_1_fully_nonlinear_local_quadratic
     {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
-    {F : Euc n → Euc n → SymMat n → ℝ} {lam Lam : ℝ} (hF : AssumpFN F lam Lam)
+    {F : FNOperator n} {lam Lam : ℝ} (hF : AssumpFN F lam Lam)
     {g : Euc n → ℝ} (hg : IsInitC2Alpha n α g)
-    {u : Euc n → ℝ → ℝ} (hu : IsClassicalFNSol n T α F g u) :
-    ∃ C_paper δ_paper : ℝ, 0 < C_paper ∧ 0 < δ_paper ∧
-      ∀ {uSeq : ℕ → Euc n → ℝ → ℝ}, IsFNNewtonSeq n T α F g uSeq →
-        (∀ x : Euc n, uSeq 0 x 0 = g x) →
-        parabolicC2Norm n T α (fun x t ↦ uSeq 0 x t - u x t) ≤ δ_paper →
-        ∀ k : ℕ,
-          parabolicC2Norm n T α (fun x t ↦ uSeq (k + 1) x t - u x t) ≤
-            C_paper * (parabolicC2Norm n T α (fun x t ↦ uSeq k x t - u x t)) ^ 2 ∧
-          parabolicC2Norm n T α (fun x t ↦ uSeq k x t - u x t) ≤
-            C_paper⁻¹ * (C_paper * parabolicC2Norm n T α (fun x t ↦ uSeq 0 x t - u x t)) ^
-              (2 ^ k) := by
+    {u : ValueFn n} (hu : IsClassicalFNSol n T α F g u) :
+    ∃ C_star δ₀ : ℝ, 0 < C_star ∧ 0 < δ₀ ∧ δ₀ ≤ 1 ∧ C_star * δ₀ ≤ 1 / 2 ∧
+      ∀ {uSeq : ℕ → ValueFn n}, IsFNNewtonSeq n T α F g uSeq → HasInitialTrace g (uSeq 0) →
+        let e (k : ℕ) := parabolicC2Norm n T α (uSeq k - u)
+        e 0 ≤ δ₀ →
+        ∀ k : ℕ, e (k + 1) ≤ C_star * (e k) ^ 2 ∧
+          e k ≤ C_star⁻¹ * (C_star * e 0) ^ (2 ^ k) := by
+  dsimp only [Pi.sub_def]
   obtain ⟨C_paper, δ_paper, hC, hδ, hmain⟩ :=
     Papers.newton_viscous_hj_short.theorem_5_1_fully_nonlinear_local_quadratic_paperNorm
       hT hα₀ hα₁ ((assumpFN_iff F lam Lam).mp hF) (isClassicalFNSol_toXT (hT := hT) hg hu)
-  refine ⟨C_paper, δ_paper, hC, hδ, fun {uSeq} hseq _hinit hsmall k ↦ ?_⟩
+  let δ₀ := min δ_paper (min 1 ((1 / 2) / C_paper))
+  have hδ₀ : 0 < δ₀ := lt_min hδ (lt_min zero_lt_one (by positivity))
+  have hδ₁ : δ₀ ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+  have hCδ : C_paper * δ₀ ≤ 1 / 2 :=
+    (le_div_iff₀' hC).mp ((min_le_right _ _).trans (min_le_right _ _))
+  refine ⟨C_paper, δ₀, hC, hδ₀, hδ₁, hCδ, fun {uSeq} hseq _hinit hsmall k ↦ ?_⟩
   have ⟨hall, heq_seq⟩ := isFNNewtonSeq_toXT (hT := hT) hα₀ hα₁ hF hg hseq
   have hnorm : ∀ j, parabolicC2Norm n T α (fun x t ↦ uSeq j x t - u x t) =
       Papers.newton_viscous_hj_short.paperXTNorm
@@ -289,7 +341,7 @@ theorem theorem_5_1_fully_nonlinear_local_quadratic
     (by
       rw [← Papers.newton_viscous_hj_short.fnNewtonSeq_zero hα₀ hα₁
         ((assumpFN_iff F lam Lam).mp hF) (toInitSpace hg) (toXT hT hseq.1), ← hnorm 0]
-      exact hsmall) k
+      exact hsmall.trans (min_le_left _ _)) k
   rw [hnorm (k + 1), hnorm k, hnorm 0,
     Papers.newton_viscous_hj_short.fnNewtonSeq_zero hα₀ hα₁ ((assumpFN_iff F lam Lam).mp hF)]
   exact hres
@@ -525,45 +577,41 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
   rw [residualExtension_eq, viscousResidual_eq_of_contDiffAt hcd_uh]
   exact res.2.2.2.1 x t ht
 
-/-- **Theorem 6.1** (`\ref{thm:criterion-new}`, `main_short.tex:1055-1104`): small-viscosity
-Nash--Moser convergence criterion with isotropic `C_b^{m+6}` initial guess. -/
+/-- **Theorem 6.1** (`thm:criterion-new`). The small-viscosity Nash--Moser criterion gives
+residual decay and convergence with constants independent of the viscosity. -/
 theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
     ∃ a χ : ℝ, 1 < a ∧ a < 2 ∧ 1 < χ ∧ χ < 2 ∧
       ∀ (n m Nstar : ℕ), 1 ≤ m → m + 3 ≤ Nstar →
         ∀ (K : SmoothingKernel n Nstar) {T : ℝ}, 0 < T →
-          ∀ (H : Euc n → Euc n → ℝ), HamLocalSmooth n (m + 6) H →
-            ∀ (g : Euc n → ℝ) (u0 : Euc n → ℝ → ℝ),
-              IsotropicCb n T (m + 6) u0 → (∀ x : Euc n, u0 x 0 = g x) →
+          ∀ (H : Hamiltonian n), HamLocalSmooth n (m + 6) H →
+            ∀ (g : Euc n → ℝ) (u0 : ValueFn n),
+              IsotropicCb n T (m + 6) u0 → HasInitialTrace g u0 →
         ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
           ∀ {ε θ₀ : ℝ}, 0 < ε → ε ≤ 1 → Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
             spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-a) →
-            ∃ (uSeq : ℕ → Euc n → ℝ → ℝ) (u : Euc n → ℝ → ℝ),
+            let steps (w : ℕ → ValueFn n) : Prop :=
+              ∀ k : ℕ,
+                let θ := θ₀ ^ (χ ^ k)
+                let v := smoothedIterate K θ g (w k)
+                SolvesViscousLin n T ε (fun x t ↦ gradP H x (spatialGradVec v x t))
+                  (-smoothOp K θ (viscousResidual T ε H (w k))) (w (k + 1) - w k)
+            ∃ (uSeq : ℕ → ValueFn n) (u : ValueFn n),
               uSeq 0 = u0 ∧
-              (∀ k : ℕ, IsClassicalParabolicSol n T (uSeq k) ∧
-                (∀ x : Euc n, uSeq k x 0 = g x) ∧
-                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k)) ∧
-              (∀ k : ℕ, SolvesViscousLin n T ε
-                (fun x t ↦ gradP H x (spatialGradVec
-                  (smoothedIterate K (θ₀ ^ (χ ^ k)) g (uSeq k)) x t))
-                (fun x t ↦ -smoothOp K (θ₀ ^ (χ ^ k))
-                  (viscousResidual T ε H (uSeq k)) x t)
-                (fun x t ↦ uSeq (k + 1) x t - uSeq k x t)) ∧
-              (∀ uSeq' : ℕ → Euc n → ℝ → ℝ, uSeq' 0 = u0 →
-                (∀ k : ℕ, SolvesViscousLin n T ε
-                  (fun x t ↦ gradP H x (spatialGradVec
-                    (smoothedIterate K (θ₀ ^ (χ ^ k)) g (uSeq' k)) x t))
-                  (fun x t ↦ -smoothOp K (θ₀ ^ (χ ^ k))
-                    (viscousResidual T ε H (uSeq' k)) x t)
-                  (fun x t ↦ uSeq' (k + 1) x t - uSeq' k x t)) →
-                ∀ k : ℕ, ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, uSeq' k x t = uSeq k x t) ∧
+              (∀ k : ℕ, IsClassicalParabolicSol n T (uSeq k) ∧ HasInitialTrace g (uSeq k) ∧
+                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k) ∧
+                (∀ x : Euc n, HasDerivWithinAt (uSeq k x) (timeDeriv T (uSeq k) x 0) (Icc 0 T) 0) ∧
+                HasContBoundedSpatialDerivs n T (m + 3) (viscousResidual T ε H (uSeq k))) ∧
+              steps uSeq ∧
+              (∀ uSeq' : ℕ → ValueFn n, uSeq' 0 = u0 → steps uSeq' →
+                ∀ k x, ∀ t ∈ Icc 0 T, uSeq' k x t = uSeq k x t) ∧
               (∀ k : ℕ, spatialNorm n T m (viscousResidual T ε H (uSeq k)) ≤
                 θ₀ ^ (-a * χ ^ k)) ∧
               IsClassicalParabolicSol n T u ∧
-              HasContBoundedSpatialDerivs n T (m + 1) u ∧
-              (∀ x : Euc n, u x 0 = g x) ∧
-              (∀ x : Euc n, ∀ t ∈ Ioc (0 : ℝ) T, viscousResidual T ε H u x t = 0) ∧
-              (∀ k : ℕ, spatialNorm n T (m + 1) (fun x t ↦ uSeq k x t - u x t) ≤
+              HasContBoundedSpatialDerivs n T (m + 1) u ∧ HasInitialTrace g u ∧
+              (∀ x, ∀ t ∈ Ioc 0 T, viscousResidual T ε H u x t = 0) ∧
+              (∀ k : ℕ, spatialNorm n T (m + 1) (uSeq k - u) ≤
                 C * (θ₀ ^ (1 - a)) ^ (χ ^ k)) := by
+  dsimp only [Pi.sub_def, Pi.neg_def]
   obtain ⟨a, χ, ha1, ha2, hχ1, hχ2, hmain⟩ :=
     Papers.newton_viscous_hj_short.theorem_6_1_nash_moser_criterion hμ0 hμ1
   refine ⟨a, χ, ha1, ha2, hχ1, hχ2, fun n m Nstar hm hNstar K {T} hT H hH g u0 hiso hinit ↦ ?_⟩
@@ -591,8 +639,7 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
         Papers.newton_viscous_hj_short.viscousResidual T ε H (uSeq k) x t := fun k x t ht ↦
     viscousResidual_eq_of_contDiffAt ((hreg k).1.spatial_bd.1 t ht).contDiffAt
   refine ⟨uSeq, u, h0,
-    fun k ↦ ⟨(isClassicalParabolicSol_iff n T _).mpr (hreg k).1, (hreg k).2.1,
-      (hasContBoundedSpatialDerivs_iff n T (m + 4) _).mpr (hreg k).2.2⟩,
+    fun k ↦ ?_,
     fun k ↦ ?_,
     fun uSeq' hu0' hstep' k x t ht ↦ ?_,
     fun k ↦ ?_,
@@ -604,6 +651,11 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
         (Set.Ioc_subset_Icc_self ht)).contDiffAt]
       exact hpde x t ht,
     fun k ↦ by simpa only [spatialNorm_eq] using hrate k⟩
+  · obtain ⟨hcl, hinit_k, hcb, htd0, hres_cb⟩ := hreg k
+    exact ⟨(isClassicalParabolicSol_iff n T _).mpr hcl, hinit_k,
+      (hasContBoundedSpatialDerivs_iff n T (m + 4) _).mpr hcb, htd0,
+      (hasContBoundedSpatialDerivs_iff n T (m + 3) _).mpr
+        (hres_cb.congr fun x t ht ↦ (hres_eq_k k x t ht).symm)⟩
   · have hs := (solvesViscousLin_iff n T ε _ _ _).mpr (hstep k)
     refine ⟨hs.classical, hs.init_zero, fun x t ht ↦ ?_⟩
     have hsm : smoothOp K (θ₀ ^ (χ ^ k)) (viscousResidual T ε H (uSeq k)) x t =
@@ -654,15 +706,20 @@ theorem lemma_7_1_pinn_linear_energy
     {b : Euc n → ℝ → Euc n} {η : Euc n → ℝ → ℝ} {B : ℝ} (hB : 0 ≤ B)
     (hb : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, ‖b x t‖ ≤ B)
     (hpde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T,
-      timeDerivAt z x t + ⟪b x t, spatialGradVec z x t⟫_ℝ -
+      timeDeriv T z x t + ⟪b x t, spatialGradVec z x t⟫_ℝ -
         spatialLaplAt (fun y ↦ z y t) x = η x t)
     (hinit : ∀ x : Euc n, z x 0 = 0)
     (hη_slice : ∀ t ∈ Icc (0 : ℝ) T,
       Integrable (fun x ↦ (η (toEuc x) t) ^ 2) (torusMeasure n))
     (hη_t : IntervalIntegrable (fun t ↦ torusL2Sq n (fun x ↦ η x t)) volume 0 T) :
-    energyNorm n T z ≤ pinnEnergyConst T B * slabL2Norm n T η :=
-  Papers.newton_viscous_hj_short.lemma_7_1_pinn_linear_energy hT
-    ((smoothPeriodic_iff n T z).mp hz) hB hb hpde hinit hη_slice hη_t
+    energyNorm n T z ≤ pinnEnergyConst T B * slabL2Norm n T η := by
+  obtain ⟨z', hz'⟩ := exists_periodicExtension hT hz
+  rw [← energyNorm_congr hT hz'.value]
+  refine Papers.newton_viscous_hj_short.lemma_7_1_pinn_linear_energy hT hz'.smooth hB hb
+    ?_ (hz'.init hT hinit) hη_slice hη_t
+  intro x t ht
+  rw [hz'.time t ht, hz'.grad ht, hz'.lapl ht]
+  exact hpde x t ht
 
 /-- **Lemma 7.2** (`\ref{lem:pinn-nonlinear-stability}`, `main_short.tex:1983-2005`): nonlinear
 parabolic energy stability on the periodic torus. -/
@@ -671,15 +728,22 @@ theorem lemma_7_2_pinn_nonlinear_stability
     (hH : PinnHamBound H M₁ M₂) {g : Euc n → ℝ} {u v η : Euc n → ℝ → ℝ}
     (hu : SmoothPeriodic n T u) (hv : SmoothPeriodic n T v)
     (hu_init : ∀ x : Euc n, u x 0 = g x) (hv_init : ∀ x : Euc n, v x 0 = g x)
-    (hu_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual H u x t = 0)
-    (hv_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual H v x t = η x t)
+    (hu_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual T H u x t = 0)
+    (hv_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual T H v x t = η x t)
     (hη_slice : ∀ t ∈ Icc (0 : ℝ) T,
       Integrable (fun x ↦ (η (toEuc x) t) ^ 2) (torusMeasure n))
     (hη_t : IntervalIntegrable (fun t ↦ torusL2Sq n (fun x ↦ η x t)) volume 0 T) :
-    energyNorm n T (fun x t ↦ v x t - u x t) ≤ pinnEnergyConst T M₁ * slabL2Norm n T η :=
-  Papers.newton_viscous_hj_short.lemma_7_2_pinn_nonlinear_stability hT
-    ((pinnHamBound_iff H M₁ M₂).mp hH) ((smoothPeriodic_iff n T u).mp hu)
-    ((smoothPeriodic_iff n T v).mp hv) hu_init hv_init hu_pde hv_pde hη_slice hη_t
+    energyNorm n T (fun x t ↦ v x t - u x t) ≤ pinnEnergyConst T M₁ * slabL2Norm n T η := by
+  obtain ⟨u', hu'⟩ := exists_periodicExtension hT hu
+  obtain ⟨v', hv'⟩ := exists_periodicExtension hT hv
+  have heq : ∀ t ∈ Icc (0 : ℝ) T, ∀ x, v' x t - u' x t = v x t - u x t :=
+    fun t ht x ↦ congrArg₂ (· - ·) (hv'.value t ht x) (hu'.value t ht x)
+  rw [← energyNorm_congr hT heq]
+  exact Papers.newton_viscous_hj_short.lemma_7_2_pinn_nonlinear_stability hT
+    ((pinnHamBound_iff H M₁ M₂).mp hH) hu'.smooth hv'.smooth
+    (hu'.init hT hu_init) (hv'.init hT hv_init)
+    (fun x t ht ↦ (hu'.residual H ht x).trans (hu_pde x t ht))
+    (fun x t ht ↦ (hv'.residual H ht x).trans (hv_pde x t ht)) hη_slice hη_t
 
 /-- **Lemma 7.3** (`\ref{lem:pinn-residual-identity}`, `main_short.tex:2008-2046`): inexact
 Newton residual identity and quadratic remainder `L²` bound. -/
@@ -687,38 +751,45 @@ theorem lemma_7_3_pinn_residual_identity
     {n : ℕ} {T : ℝ} (hT : 0 ≤ T) {H : Euc n → Euc n → ℝ} {M₁ M₂ : ℝ}
     (hH : PinnHamBound H M₁ M₂) {uHat h : Euc n → ℝ → ℝ}
     (huHat : SmoothPeriodic n T uHat) (hh : SmoothPeriodic n T h) :
-    (∀ (x : Euc n) (t : ℝ),
-      pinnResidual H (fun y s ↦ uHat y s + h y s) x t =
-        pinnLinearResidual H uHat h x t + pinnQuadRemainder H uHat h x t) ∧
+    (∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T,
+      pinnResidual T H (fun y s ↦ uHat y s + h y s) x t =
+        pinnLinearResidual T H uHat h x t + pinnQuadRemainder H uHat h x t) ∧
     slabL2Norm n T (pinnQuadRemainder H uHat h) ≤
       (M₂ / 2) * slabL2Norm n T (fun x t ↦ ‖spatialGradVec h x t‖ ^ 2) := by
+  obtain ⟨uHat', huHat'⟩ := exists_periodicExtension hT huHat
+  obtain ⟨h', hh'⟩ := exists_periodicExtension hT hh
   have res := Papers.newton_viscous_hj_short.lemma_7_3_pinn_residual_identity hT
-    ((pinnHamBound_iff H M₁ M₂).mp hH) ((smoothPeriodic_iff n T uHat).mp huHat)
-    ((smoothPeriodic_iff n T h).mp hh)
-  refine ⟨fun x t ↦ ?_, ?_⟩
-  · simpa only [pinnResidual_eq, pinnLinearResidual_eq, pinnQuadRemainder_eq] using res.1 x t
-  · have hq : pinnQuadRemainder H uHat h =
-        Papers.newton_viscous_hj_short.pinnQuadRemainder H uHat h :=
-      funext fun x ↦ funext fun t ↦ pinnQuadRemainder_eq H uHat h x t
-    rw [hq]; exact res.2
+    ((pinnHamBound_iff H M₁ M₂).mp hH) huHat'.smooth hh'.smooth
+  refine ⟨fun x t ht ↦ ?_, ?_⟩
+  · rw [← (huHat'.add hh' huHat hh).residual H ht, ← huHat'.linearResidual hh' H ht,
+      ← huHat'.remainder hh' H ht]
+    exact res.1 x t
+  · rw [← slabL2Norm_congr hT (fun t ht ↦ huHat'.remainder hh' H ht), ← hh'.gradSq hT]
+    exact res.2
 
-/-- **Theorem 7.4** (`\ref{thm:pinn-aposteriori}`, `main_short.tex:2049-2090`): deterministic
-a posteriori PINN residual certificate. -/
+/-- **Theorem 7.4** (`thm:pinn-aposteriori`). The PINN residual indicator bounds the energy
+error after an inexact Newton correction on the torus. -/
 theorem theorem_7_4_pinn_aposteriori
-    {n : ℕ} {T : ℝ} (hT : 0 ≤ T) {H : Euc n → Euc n → ℝ} {M₁ M₂ : ℝ}
-    (hH : PinnHamBound H M₁ M₂) {g : Euc n → ℝ} {u uHat h : Euc n → ℝ → ℝ}
+    {n : ℕ} {T : ℝ} (hT : 0 ≤ T) {H : Hamiltonian n} {M₁ M₂ : ℝ}
+    (hH : PinnHamBound H M₁ M₂) {g : Euc n → ℝ} {u uHat h : ValueFn n}
     (hu : SmoothPeriodic n T u) (huHat : SmoothPeriodic n T uHat) (hh : SmoothPeriodic n T h)
-    (hu_init : ∀ x : Euc n, u x 0 = g x)
-    (huHat_init : ∀ x : Euc n, uHat x 0 = g x)
-    (hh_init : ∀ x : Euc n, h x 0 = 0)
-    (hu_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual H u x t = 0) :
-    energyNorm n T (fun x t ↦ (uHat x t + h x t) - u x t) ≤
-      pinnEnergyConst T M₁ * pinnCertificate H M₂ T uHat h := by
-  rw [pinnCertificate_eq]
+    (hu_init : HasInitialTrace g u) (huHat_init : HasInitialTrace g uHat)
+    (hh_init : HasInitialTrace 0 h)
+    (hu_pde : ∀ x, ∀ t ∈ Icc 0 T, pinnResidual T H u x t = 0) :
+    energyNorm n T (uHat + h - u) ≤ pinnEnergyConst T M₁ * pinnCertificate H M₂ T uHat h := by
+  dsimp only [Pi.sub_def, Pi.add_def]
+  obtain ⟨u', hu'⟩ := exists_periodicExtension hT hu
+  obtain ⟨uHat', huHat'⟩ := exists_periodicExtension hT huHat
+  obtain ⟨h', hh'⟩ := exists_periodicExtension hT hh
+  have heq : ∀ t ∈ Icc (0 : ℝ) T, ∀ x,
+      (uHat' x t + h' x t) - u' x t = (uHat x t + h x t) - u x t := by
+    intro t ht x
+    rw [huHat'.value t ht, hh'.value t ht, hu'.value t ht]
+  rw [← energyNorm_congr hT heq, ← huHat'.certificate hh' hT H M₂]
   exact Papers.newton_viscous_hj_short.theorem_7_4_pinn_aposteriori hT
-    ((pinnHamBound_iff H M₁ M₂).mp hH) ((smoothPeriodic_iff n T u).mp hu)
-    ((smoothPeriodic_iff n T uHat).mp huHat) ((smoothPeriodic_iff n T h).mp hh)
-    hu_init huHat_init hh_init hu_pde
+    ((pinnHamBound_iff H M₁ M₂).mp hH) hu'.smooth huHat'.smooth hh'.smooth
+    (hu'.init hT hu_init) (huHat'.init hT huHat_init) (hh'.init hT hh_init)
+    (fun x t ht ↦ (hu'.residual H ht x).trans (hu_pde x t ht))
 
 /-- **Remark after Theorem 7.4** (`main_short.tex:2092-2118`): `L⁴` equivalence of the
 quadratic gradient term and algorithmic calibration ratio bound. -/
@@ -729,17 +800,14 @@ theorem remark_7_5_pinn_L4_and_calibration
     (hu_init : ∀ x : Euc n, u x 0 = g x)
     (huHat_init : ∀ x : Euc n, uHat x 0 = g x)
     (hh_init : ∀ x : Euc n, h x 0 = 0)
-    (hu_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual H u x t = 0) :
+    (hu_pde : ∀ x : Euc n, ∀ t ∈ Icc (0 : ℝ) T, pinnResidual T H u x t = 0) :
     slabL2Norm n T (fun x t ↦ ‖spatialGradVec h x t‖ ^ 2) =
       (√(√(∫ t in (0 : ℝ)..T, ∫ x, ‖spatialGradVec h (toEuc x) t‖ ^ 4 ∂(torusMeasure n)))) ^ 2 ∧
     (0 < pinnCertificate H M₂ T uHat h →
       energyNorm n T (fun x t ↦ (uHat x t + h x t) - u x t) / pinnCertificate H M₂ T uHat h ≤
         pinnEnergyConst T M₁) :=
-  ⟨Papers.newton_viscous_hj_short.slabL2Norm_gradSq_eq_L4_sq n T h, fun hC ↦ by
-    rw [pinnCertificate_eq] at hC ⊢
-    exact Papers.newton_viscous_hj_short.pinn_calibration_ratio_le hT
-      ((pinnHamBound_iff H M₁ M₂).mp hH) ((smoothPeriodic_iff n T u).mp hu)
-      ((smoothPeriodic_iff n T uHat).mp huHat) ((smoothPeriodic_iff n T h).mp hh)
-      hu_init huHat_init hh_init hu_pde hC⟩
+  ⟨Papers.newton_viscous_hj_short.slabL2Norm_gradSq_eq_L4_sq n T h, fun hC ↦
+    (div_le_iff₀ hC).mpr
+      (theorem_7_4_pinn_aposteriori hT hH hu huHat hh hu_init huHat_init hh_init hu_pde)⟩
 
 end NewtonViscousHJ

@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Periodic Torus Calculus and Parabolic Energy Norms (Section 7 Setup)
 
 This file develops the torus measure on `[0, 2π]^n`, `2π`-periodic smooth functions,
-parabolic energy norms `‖z‖_{E(Q_T)}` (Eq. `(7.4)`, `main_short.tex:1902-1910`), the triangle
+parabolic energy norms `‖z‖_{E(Q_T)}` (`eq:pinn-energy-norm`), the triangle
 inequality for `slabL2Norm`, periodic integration by parts (`periodic_ibp_laplacian`),
 and time-differentiation under the torus integral (`hasDerivAt_torusL2Sq`).
 -/
@@ -397,12 +397,12 @@ def slabL2Norm (n : ℕ) (T : ℝ) (F : Euc n → ℝ → ℝ) : ℝ :=
   Real.sqrt (slabL2Sq n T F)
 
 /-- Squared parabolic energy norm `‖z‖²_{E(Q_T)} := sup_{0 ≤ t ≤ T} ‖z(·,t)‖²_{L²} +`
-`∫_0^T ‖Dz(·,t)‖²_{L²} dt`, Eq. `(7.4)` (`main_short.tex:1902-1910`). -/
+`∫_0^T ‖Dz(·,t)‖²_{L²} dt` from `eq:pinn-energy-norm`. -/
 def energyNormSq (n : ℕ) (T : ℝ) (z : Euc n → ℝ → ℝ) : ℝ :=
   sSup ((fun t ↦ torusL2Sq n (fun x ↦ z x t)) '' Set.Icc (0 : ℝ) T) +
     ∫ t in (0 : ℝ)..T, torusGradL2Sq n (fun x ↦ z x t)
 
-/-- Parabolic energy norm `‖z‖_{E(Q_T)} := √(‖z‖²_{E(Q_T)})`, Eq. `(7.4)`. -/
+/-- Parabolic energy norm `‖z‖_{E(Q_T)} := √(‖z‖²_{E(Q_T)})` from `eq:pinn-energy-norm`. -/
 def energyNorm (n : ℕ) (T : ℝ) (z : Euc n → ℝ → ℝ) : ℝ :=
   Real.sqrt (energyNormSq n T z)
 

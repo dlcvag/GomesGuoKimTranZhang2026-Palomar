@@ -1068,8 +1068,8 @@ theorem viscousQuadRem_spatialHolderNorm_le (n s : ℕ) (_hs : 1 ≤ s) {σ : �
   refine ⟨hsum_bd.congr heq_Icc, (spatialHolderNorm_congr heq_Icc).symm.trans_le ?_⟩
   simpa only [Q_fac, mul_assoc] using hfin_le
 
-/-- Continuous extension of `f_ε[u + h]` to `\overline Q_T` given by Eq. (6.17)
-(`main_short.tex:1414-1416`). -/
+/-- Continuous extension of `f_ε[u + h]` to `\overline Q_T` given by `eq:residual-identity-new`
+as used in `prop:onestep-new`. -/
 @[expose] def residualExtension {n Nstar : ℕ} (K : SmoothingKernel n Nstar) (θ : ℝ)
     (H : Euc n → Euc n → ℝ) (g : Euc n → ℝ) (u R h : Euc n → ℝ → ℝ)
     (x : Euc n) (t : ℝ) : ℝ :=

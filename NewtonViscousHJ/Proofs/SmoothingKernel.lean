@@ -236,25 +236,31 @@ theorem exists_nonnegMollifier (n : ℕ) : Nonempty (NonnegMollifier n) := by
   · rw [integral_const_mul, inv_mul_cancel₀ hpos.ne']
   · exact fun y ↦ by simp [φ.neg y]
 
-/-- A smooth, even, unit-mass smoothing kernel on `ℝⁿ` supported in the unit ball with vanishing
+/-- A smooth, compactly supported, unit-mass smoothing kernel on `ℝⁿ` with vanishing
 polynomial moments of orders `1 ≤ |α| ≤ r` (`main_short.tex:1011-1018`). -/
 structure SmoothingKernel (n r : ℕ) where
   /-- Underlying compactly supported kernel function on `ℝⁿ`. -/
   fn : Euc n → ℝ
   smooth : ∀ k : ℕ, ContDiff ℝ (k : ℕ) fn
-  support_subset : Function.support fn ⊆ Metric.closedBall 0 1
+  compact_support : HasCompactSupport fn
   integral_eq_one : ∫ y : Euc n, fn y = 1
-  even_symm : ∀ y : Euc n, fn (-y) = fn y
   vanishing_moments : ∀ α : MultiIndex n, 1 ≤ α.degree → α.degree ≤ r →
     ∫ y : Euc n, MultiIndex.monomial y.ofLp α * fn y = 0
+
+/-- The support of any smoothing kernel lies in a closed ball of radius at least one. -/
+theorem SmoothingKernel.exists_support_radius {n r : ℕ} (K : SmoothingKernel n r) :
+    ∃ R : ℝ, 1 ≤ R ∧ Function.support K.fn ⊆ Metric.closedBall 0 R := by
+  have hc : IsCompact (tsupport K.fn) := K.compact_support
+  obtain ⟨R, hR, hsub⟩ := hc.isBounded.subset_closedBall_lt 1 0
+  exact ⟨R, hR.le, (subset_tsupport K.fn).trans hsub⟩
 
 /-- Any nonnegative mollifier is an order-`0` `SmoothingKernel`. -/
 def NonnegMollifier.toSmoothingKernel {n : ℕ} (φ : NonnegMollifier n) : SmoothingKernel n 0 where
   fn := φ.fn
   smooth := φ.smooth
-  support_subset := φ.support_subset
+  compact_support := HasCompactSupport.of_support_subset_isCompact
+    (isCompact_closedBall 0 1) φ.support_subset
   integral_eq_one := φ.integral_eq_one
-  even_symm := φ.even_symm
   vanishing_moments _ h1 h0 := absurd (h1.trans h0) (by decide)
 
 @[simp]
@@ -267,7 +273,6 @@ private lemma exists_oneD_moment_kernel (r : ℕ) :
       (∀ k : ℕ, ContDiff ℝ (k : ℕ) χ) ∧
       (Function.support χ ⊆ Metric.closedBall 0 1) ∧
       (∫ y : ℝ, χ y = 1) ∧
-      (∀ y : ℝ, χ (-y) = χ y) ∧
       (∀ k : ℕ, 1 ≤ k → k ≤ r → ∫ y : ℝ, y ^ k * χ y = 0) := by
   let φ₀ : ContDiffBump (0 : ℝ) := ⟨1 / 2, 1, by norm_num, by norm_num⟩
   have hpos : 0 < ∫ z : ℝ, (φ₀ z : ℝ) := contDiffBump_integral_pos φ₀
@@ -332,9 +337,6 @@ private lemma exists_oneD_moment_kernel (r : ℕ) :
       have h0 : ψ (((j : ℝ) + 1) * y) = 0 := by
         by_contra hnz; exact hnout (hscale_supp j y hnz)
       simp [h0]
-  have hχ_even : ∀ y : ℝ, χ (-y) = χ y := fun y ↦ Finset.sum_congr rfl fun j _ ↦ by
-    have hev : ψ (-(((j : ℝ) + 1) * y)) = ψ (((j : ℝ) + 1) * y) := by simp [ψ, φ₀.neg]
-    simp [mul_neg, hev]
   have hχ_mom_all : ∀ k : ℕ, k ≤ r → ∫ y : ℝ, y ^ k * χ y = if k = 0 then 1 else 0 := by
     intro k hk
     have hterm_int : ∀ j ∈ s, Integrable (fun y : ℝ ↦ y ^ k * (w j * (((j : ℝ) + 1) *
@@ -367,14 +369,14 @@ private lemma exists_oneD_moment_kernel (r : ℕ) :
     split_ifs with hk0
     · subst hk0; simp [hψ_int]
     · simp
-  refine ⟨χ, hχ_cd, hχ_supp, ?_, hχ_even, fun k hk1 hkr ↦ ?_⟩
+  refine ⟨χ, hχ_cd, hχ_supp, ?_, fun k hk1 hkr ↦ ?_⟩
   · simpa only [pow_zero, one_mul, ite_true] using hχ_mom_all 0 (Nat.zero_le r)
   · have hne : k ≠ 0 := by omega
     simpa only [hne, ite_false] using hχ_mom_all k hkr
 
 /-- In every dimension `n` and order `r`, there exists a `SmoothingKernel n r`. -/
 theorem exists_smoothingKernel (n r : ℕ) : Nonempty (SmoothingKernel n r) := by
-  obtain ⟨χ, hχ_cd, hχ_supp, hχ_int, hχ_even, hχ_mom⟩ := exists_oneD_moment_kernel r
+  obtain ⟨χ, hχ_cd, hχ_supp, hχ_int, hχ_mom⟩ := exists_oneD_moment_kernel r
   let c : ℝ := (n : ℝ) + 1
   have hc_pos : 0 < c := by positivity
   let Kfn : Euc n → ℝ := fun y ↦ c ^ n * ∏ i : Fin n, χ (c * y.ofLp i)
@@ -409,11 +411,6 @@ theorem exists_smoothingKernel (n r : ℕ) : Nonempty (SmoothingKernel n r) := b
       dsimp [c]; nlinarith [Nat.cast_nonneg (α := ℝ) n]
     exact by simpa only [Metric.mem_closedBall, dist_zero_right] using
       (by nlinarith [norm_nonneg y] : ‖y‖ ≤ 1)
-  have hK_even : ∀ y : Euc n, Kfn (-y) = Kfn y := fun y ↦ by
-    dsimp [Kfn]; congr 1
-    exact Finset.prod_congr rfl fun i _ ↦ by
-      change χ (c * (-y.ofLp i)) = χ (c * y.ofLp i)
-      simp [mul_neg, hχ_even]
   have hK_mom : ∀ α : MultiIndex n, α.degree ≤ r →
       ∫ y : Euc n, MultiIndex.monomial y.ofLp α * Kfn y = if α.degree = 0 then 1 else 0 := by
     intro α hα
@@ -483,7 +480,9 @@ theorem exists_smoothingKernel (n r : ℕ) : Nonempty (SmoothingKernel n r) := b
         (Finset.single_le_sum (f := α) (fun _ _ ↦ Nat.zero_le _)
           (Finset.mem_univ i₀)).trans hα
       rw [Finset.prod_eq_zero (Finset.mem_univ i₀) (hχ_mom (α i₀) hi₀ hi₀_le), mul_zero]
-  refine ⟨⟨Kfn, hK_cd, hK_supp, ?_, hK_even, fun α h1 hα ↦ ?_⟩⟩
+  have hK_compact := HasCompactSupport.of_support_subset_isCompact
+    (isCompact_closedBall 0 1) hK_supp
+  refine ⟨⟨Kfn, hK_cd, hK_compact, ?_, fun α h1 hα ↦ ?_⟩⟩
   · simpa only [MultiIndex.monomial_zero_right, one_mul, MultiIndex.degree_zero, ite_true] using
       hK_mom 0 (by rw [MultiIndex.degree_zero]; exact Nat.zero_le r)
   · have hne : α.degree ≠ 0 := by omega
@@ -819,28 +818,39 @@ private lemma partialDerivAlpha_rescaled {n : ℕ} :
       pow_succ]
     ring
 
+private lemma support_rescaled_subset {n : ℕ} {ρ : Euc n → ℝ} {R θ : ℝ}
+    (hsupp : Function.support ρ ⊆ Metric.closedBall 0 R) (hθ : 0 < θ) :
+    Function.support (fun v ↦ θ ^ n * ρ (θ • v)) ⊆ Metric.closedBall 0 (θ⁻¹ * R) := by
+  intro v hv
+  have hnz : ρ (θ • v) ≠ 0 := fun h0 ↦ hv (by simp [h0])
+  have hmem := hsupp (Function.mem_support.mpr hnz)
+  rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hθ] at hmem
+  rw [Metric.mem_closedBall, dist_zero_right]
+  simpa only [inv_mul_cancel_left₀ hθ.ne'] using
+    mul_le_mul_of_nonneg_left hmem (inv_nonneg.mpr hθ.le)
+
 private lemma hasFDerivAt_smoothKer_right {n : ℕ} {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     {ρ : Euc n → ℝ} (hρ_cont : Continuous ρ)
-    (hsupp : Function.support ρ ⊆ Metric.closedBall 0 1) {θ : ℝ} (_hθ : 0 < θ)
+    {R : ℝ} (hsupp : Function.support ρ ⊆ Metric.closedBall 0 R) {θ : ℝ} (_hθ : 0 < θ)
     {g : Euc n → F} (hg : ContDiff ℝ (1 : ℕ) g) {M₁ : ℝ} (_hM₁ : 0 ≤ M₁)
     (hgd : ∀ z : Euc n, ‖fderiv ℝ g z‖ ≤ M₁) (x₀ : Euc n) :
     HasFDerivAt (fun x : Euc n ↦ ∫ y : Euc n, ρ y • g (x - θ⁻¹ • y))
       (∑ i : Fin n, (ContinuousLinearMap.smulRightL ℝ (Euc n) F (EuclideanSpace.proj i))
         (∫ y : Euc n, ρ y • PaperLib.Analysis.PDE.partialDeriv i g (x₀ - θ⁻¹ • y))) x₀ := by
-  obtain ⟨C, hC_mem⟩ := (isCompact_closedBall (0 : Euc n) 1).exists_bound_of_continuousOn
+  obtain ⟨C, hC_mem⟩ := (isCompact_closedBall (0 : Euc n) R).exists_bound_of_continuousOn
     hρ_cont.continuousOn
   let C₀ : ℝ := max C 0
   have hC₀ : 0 ≤ C₀ := le_max_right _ _
   have hρ_bd : ∀ y : Euc n, |ρ y| ≤ C₀ := fun y ↦ by
-    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
+    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
     · exact (hC_mem y hy).trans (le_max_left _ _)
     · have h0 : ρ y = 0 := by by_contra hnz; exact hy (hsupp (Function.mem_support.mpr hnz))
       simp [h0, hC₀]
   let Ff : Euc n → Euc n → F := fun x y ↦ ρ y • g (x - θ⁻¹ • y)
   let F' : Euc n → Euc n → (Euc n →L[ℝ] F) := fun x y ↦ ρ y • fderiv ℝ g (x - θ⁻¹ • y)
-  let bound : Euc n → ℝ := (Metric.closedBall (0 : Euc n) 1).indicator fun _ ↦ C₀ * M₁
-  have hbound_int : Integrable bound := integrable_indicator_const_closedBall 0 1 (C₀ * M₁)
+  let bound : Euc n → ℝ := (Metric.closedBall (0 : Euc n) R).indicator fun _ ↦ C₀ * M₁
+  have hbound_int : Integrable bound := integrable_indicator_const_closedBall 0 R (C₀ * M₁)
   have hshift_cont : Continuous (fun y : Euc n ↦ x₀ - θ⁻¹ • y) :=
     continuous_const.sub (continuous_id.const_smul θ⁻¹)
   have hF_meas : ∀ᶠ x in nhds x₀, AEStronglyMeasurable (Ff x) volume :=
@@ -857,7 +867,7 @@ private lemma hasFDerivAt_smoothKer_right {n : ℕ} {F : Type*}
   have h_bound : ∀ᵐ y ∂volume, ∀ x ∈ Metric.ball x₀ 1, ‖F' x y‖ ≤ bound y :=
     ae_of_all _ fun y x _hx ↦ by
       dsimp only [bound]
-      by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
+      by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
       · rw [Set.indicator_of_mem hy, norm_smul, Real.norm_eq_abs]
         exact mul_le_mul (hρ_bd y) (hgd _) (norm_nonneg _) hC₀
       · have h0 : ρ y = 0 := by by_contra hnz; exact hy (hsupp (Function.mem_support.mpr hnz))
@@ -921,7 +931,7 @@ private lemma hasFDerivAt_smoothKer_right {n : ℕ} {F : Type*}
 private lemma partialDerivAlpha_smoothKer_right {n : ℕ} {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {ρ : Euc n → ℝ}
     (hρ : ∀ m : ℕ, ContDiff ℝ (m : ℕ) ρ)
-    (hsupp : Function.support ρ ⊆ Metric.closedBall 0 1) {θ : ℝ} (hθ : 0 < θ) :
+    {R : ℝ} (hsupp : Function.support ρ ⊆ Metric.closedBall 0 R) {θ : ℝ} (hθ : 0 < θ) :
     ∀ (k : ℕ) (γ : MultiIndex n), γ.degree = k → ∀ {g : Euc n → F},
       ContDiff ℝ (k : ℕ) g →
       (∃ M : ℝ, ∀ α ∈ MultiIndex.degreeLeFinset n k, ∀ z : Euc n,
@@ -954,17 +964,7 @@ private lemma partialDerivAlpha_smoothKer_right {n : ℕ} {F : Type*}
           (MultiIndex.mem_degreeLeFinset_iff.mpr (by rw [degree_single_one]; omega)) z
     have hres_cd : ∀ m : ℕ, ContDiff ℝ (m : ℕ) (fun v : Euc n ↦ θ ^ n * ρ (θ • v)) :=
       fun m ↦ ((hρ m).comp ((contDiff_const (c := θ)).smul contDiff_id)).const_smul (θ ^ n)
-    have hsupp_res : Function.support (fun v ↦ θ ^ n * ρ (θ • v)) ⊆ Metric.closedBall 0 θ⁻¹ := by
-      intro v hv
-      have hnz : ρ (θ • v) ≠ 0 := fun h0 ↦ hv (by simp [h0])
-      have hmem := hsupp (Function.mem_support.mpr hnz)
-      rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs,
-        abs_of_pos hθ] at hmem
-      rw [Metric.mem_closedBall, dist_zero_right]
-      calc
-        ‖v‖ = θ⁻¹ * (θ * ‖v‖) := by rw [inv_mul_cancel_left₀ hθ.ne']
-        _ ≤ θ⁻¹ * 1 := mul_le_mul_of_nonneg_left hmem (inv_nonneg.mpr hθ.le)
-        _ = θ⁻¹ := mul_one _
+    have hsupp_res := support_rescaled_subset hsupp hθ
     have hconv_eq : (fun y ↦ ∫ z : Euc n, ρ z • g (y - θ⁻¹ • z)) =
         convKer (fun v ↦ θ ^ n * ρ (θ • v)) g :=
       funext fun y ↦ smoothKer_eq_convKer ρ hθ g y
@@ -1015,16 +1015,9 @@ theorem smoothOp_contDiff_all {n r : ℕ} {F : Type*}
     rw [Nat.cast_zero, contDiff_zero] at hcd
     exact hcd
   have hbd : ∀ z : Euc n, ‖w z t‖ ≤ spatialNorm n T 0 w := fun z ↦ norm_le_spatialNorm hw z ht
-  have hsupp_res : Function.support (rescaledKernel K θ) ⊆ Metric.closedBall 0 θ⁻¹ := by
-    intro v hv
-    have hnz : K.fn (θ • v) ≠ 0 := fun h0 ↦ hv (by simp [rescaledKernel, h0])
-    have hmem := K.support_subset (Function.mem_support.mpr hnz)
-    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hθ] at hmem
-    rw [Metric.mem_closedBall, dist_zero_right]
-    calc
-      ‖v‖ = θ⁻¹ * (θ * ‖v‖) := by rw [inv_mul_cancel_left₀ hθ.ne']
-      _ ≤ θ⁻¹ * 1 := mul_le_mul_of_nonneg_left hmem (inv_nonneg.mpr hθ.le)
-      _ = θ⁻¹ := mul_one _
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
+  have hsupp_res : Function.support (rescaledKernel K θ) ⊆ Metric.closedBall 0 (θ⁻¹ * R) :=
+    support_rescaled_subset hK hθ
   have hres_cd : ContDiff ℝ (m : ℕ) (rescaledKernel K θ) :=
     ((K.smooth m).comp ((contDiff_const (c := θ)).smul contDiff_id)).const_smul (θ ^ n)
   exact contDiff_convKer m hres_cd (spatialNorm_nonneg _ _ _ _) hsupp_res hcw hbd
@@ -1056,11 +1049,12 @@ theorem spatialPartial_smoothOp_split {n r s : ℕ} {F : Type*}
       have hαs : α ∈ MultiIndex.degreeLeFinset n s := MultiIndex.mem_degreeLeFinset_iff.mpr
         ((MultiIndex.mem_degreeLeFinset_iff.mp hα).trans (by omega))
       simpa only [spatialPartial_def] using norm_spatialPartial_le hw hαs z ht⟩
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
   have hinner : (fun y : Euc n ↦ γ.partialDerivAlpha (fun y' ↦ smoothOp K θ w y' t) y) =
       fun y ↦ ∫ z : Euc n, K.fn z • spatialPartial γ w (y - θ⁻¹ • z) t := by
     ext y
     simp only [smoothOp_def, spatialPartial_def]
-    exact partialDerivAlpha_smoothKer_right K.smooth K.support_subset hθ γ.degree γ rfl
+    exact partialDerivAlpha_smoothKer_right K.smooth hK hθ γ.degree γ rfl
       hcd_w_γ hbd_w y
   change δ.partialDerivAlpha (fun y ↦ γ.partialDerivAlpha (fun y' ↦ smoothOp K θ w y' t) y) x = _
   rw [hinner]
@@ -1074,16 +1068,8 @@ theorem spatialPartial_smoothOp_split {n r s : ℕ} {F : Type*}
     exact contDiff_zero.mp hcd
   have hγ_bd : ∀ z : Euc n, ‖spatialPartial γ w z t‖ ≤ spatialNorm n T s w := fun z ↦
     norm_spatialPartial_le hw (MultiIndex.mem_degreeLeFinset_iff.mpr (by omega)) z ht
-  have hsupp_res : Function.support (rescaledKernel K θ) ⊆ Metric.closedBall 0 θ⁻¹ := by
-    intro v hv
-    have hnz : K.fn (θ • v) ≠ 0 := fun h0 ↦ hv (by simp [rescaledKernel, h0])
-    have hmem := K.support_subset (Function.mem_support.mpr hnz)
-    rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_of_pos hθ] at hmem
-    rw [Metric.mem_closedBall, dist_zero_right]
-    calc
-      ‖v‖ = θ⁻¹ * (θ * ‖v‖) := by rw [inv_mul_cancel_left₀ hθ.ne']
-      _ ≤ θ⁻¹ * 1 := mul_le_mul_of_nonneg_left hmem (inv_nonneg.mpr hθ.le)
-      _ = θ⁻¹ := mul_one _
+  have hsupp_res : Function.support (rescaledKernel K θ) ⊆ Metric.closedBall 0 (θ⁻¹ * R) :=
+    support_rescaled_subset hK hθ
   have hres_cd : ContDiff ℝ (δ.degree : ℕ) (rescaledKernel K θ) :=
     ((K.smooth δ.degree).comp ((contDiff_const (c := θ)).smul contDiff_id)).const_smul (θ ^ n)
   rw [partialDerivAlpha_convKer δ.degree δ rfl hres_cd (spatialNorm_nonneg _ _ _ _)
@@ -1139,20 +1125,21 @@ theorem smoothOp_continuousOn_partial {n r : ℕ} {F : Type*}
     contDiff_zero.mp
       (MultiIndex.ContDiff.partialDerivAlpha (m := (0 : WithTop ℕ∞)) (K.smooth β.degree) β
         (by simp))
-  have hρ_supp : Function.support ρ ⊆ Metric.closedBall 0 1 :=
-    support_partialDerivAlpha_subset β.degree β rfl K.support_subset
-  obtain ⟨C, hC_mem⟩ := (isCompact_closedBall (0 : Euc n) 1).exists_bound_of_continuousOn
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
+  have hρ_supp : Function.support ρ ⊆ Metric.closedBall 0 R :=
+    support_partialDerivAlpha_subset β.degree β rfl hK
+  obtain ⟨C, hC_mem⟩ := (isCompact_closedBall (0 : Euc n) R).exists_bound_of_continuousOn
     hρ_cont.continuousOn
   let C₀ := max C 0
   have hC₀ : 0 ≤ C₀ := le_max_right _ _
   have hρ_bd : ∀ y : Euc n, |ρ y| ≤ C₀ := fun y ↦ by
-    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
+    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
     · exact (hC_mem y hy).trans (le_max_left _ _)
     · have h0 : ρ y = 0 := by by_contra hnz; exact hy (hρ_supp (Function.mem_support.mpr hnz))
       simp [h0, hC₀]
   let M := spatialNorm n T 0 w
-  let bound : Euc n → ℝ := (Metric.closedBall (0 : Euc n) 1).indicator fun _ ↦ C₀ * M
-  have hbound_int : Integrable bound := integrable_indicator_const_closedBall 0 1 (C₀ * M)
+  let bound : Euc n → ℝ := (Metric.closedBall (0 : Euc n) R).indicator fun _ ↦ C₀ * M
+  have hbound_int : Integrable bound := integrable_indicator_const_closedBall 0 R (C₀ * M)
   refine MeasureTheory.continuousOn_of_dominated (bound := bound) ?_ ?_ hbound_int ?_
   · intro ⟨x, t⟩ ⟨_, ht⟩
     have hct : Continuous (fun y : Euc n ↦ Function.uncurry w (x - θ⁻¹ • y, t)) := by
@@ -1164,7 +1151,7 @@ theorem smoothOp_continuousOn_partial {n r : ℕ} {F : Type*}
   · intro ⟨x, t⟩ ⟨_, ht⟩
     refine ae_of_all _ fun y ↦ ?_
     dsimp only [bound]
-    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
+    by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
     · rw [Set.indicator_of_mem hy, norm_smul, Real.norm_eq_abs]
       exact mul_le_mul (hρ_bd y) (norm_le_spatialNorm hw_bd _ ht) (norm_nonneg _) hC₀
     · have h0 : ρ y = 0 := by by_contra hnz; exact hy (hρ_supp (Function.mem_support.mpr hnz))

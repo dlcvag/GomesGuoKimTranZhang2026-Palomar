@@ -7,7 +7,6 @@ Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhan
 import Mathlib
 import NewtonViscousHJ.MainTheorems
 
-/-! Proof-bearing counterpart of `Challenge.lean`. Every target is proved in the included
-development under the exact name and signature it has in `Challenge.lean`, whose definitions
-are repeated verbatim in `NewtonViscousHJ.Spec.Definitions`. `NewtonViscousHJ.MainTheorems`
-gathers all 23 targets; see `README.md`. -/
+/-! `NewtonViscousHJ.MainTheorems` proves all six targets in `Challenge.lean` under the same
+names and signatures, together with the supporting results. The definitions in
+`NewtonViscousHJ.Spec.Definitions` match the challenge verbatim. -/

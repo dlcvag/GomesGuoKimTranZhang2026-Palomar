@@ -44,17 +44,17 @@ noncomputable section
 /-- Superexponential scale base `χ(μ) = 1 + (1 - μ) / 12 ∈ (1, 4 / 3)`. -/
 @[expose] def nmExpChi (μ : ℝ) : ℝ := 1 + (1 - μ) / 12
 
-/-- First gap in Eq. (6.29) (`main_short.tex:1820`):
+/-- First gap in `eq:param-choice-corrected-2` in `main_short.tex`.
 `3 + σ - p μ - (3 - a) / χ - a χ`. -/
 @[expose] def nmGap1 (μ : ℝ) : ℝ :=
   3 + nmSigma μ - nmExpP μ * μ - (3 - nmExpA) / nmExpChi μ - nmExpA * nmExpChi μ
 
-/-- Second gap in Eq. (6.29) (`main_short.tex:1821`):
+/-- Second gap in `eq:param-choice-corrected-2` in `main_short.tex`.
 `2 a - 1 - a χ`. -/
 @[expose] def nmGap2 (μ : ℝ) : ℝ :=
   2 * nmExpA - 1 - nmExpA * nmExpChi μ
 
-/-- Smaller gap `ω = min(gap₁, gap₂)` in `main_short.tex:1823`. -/
+/-- Gap `ω = min(gap₁, gap₂)` following `eq:param-choice-corrected-2` in `main_short.tex`. -/
 @[expose] def nmOmega (μ : ℝ) : ℝ := min (nmGap1 μ) (nmGap2 μ)
 
 /-- Superexponential smoothing parameter sequence `θ_k = θ₀ ^ (χ ^ k)`. -/

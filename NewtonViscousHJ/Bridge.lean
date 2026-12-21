@@ -6,6 +6,7 @@ Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhan
 -/
 import Mathlib
 import NewtonViscousHJ.Spec.Definitions
+import NewtonViscousHJ.PeriodicExtension
 import NewtonViscousHJ.Proofs.PolicyIteration
 import NewtonViscousHJ.Proofs.FullyNonlinear
 import NewtonViscousHJ.Proofs.NashMoserConvergence
@@ -66,9 +67,6 @@ lemma hessPP_eq {n : ℕ} (H : Euc n → Euc n → ℝ) (x p : Euc n) :
 
 lemma timeDeriv_eq {n : ℕ} (T : ℝ) (u : Euc n → ℝ → ℝ) (x : Euc n) (t : ℝ) :
     NewtonViscousHJ.timeDeriv T u x t = Papers.newton_viscous_hj_short.timeDeriv T u x t := rfl
-
-lemma timeDerivAt_eq {n : ℕ} (u : Euc n → ℝ → ℝ) (x : Euc n) (t : ℝ) :
-    NewtonViscousHJ.timeDerivAt u x t = Papers.newton_viscous_hj_short.timeDerivAt u x t := rfl
 
 lemma degreeLeFinset_eq (n s : ℕ) :
     NewtonViscousHJ.MultiIndex.degreeLeFinset n s = _root_.MultiIndex.degreeLeFinset n s := by
@@ -806,58 +804,71 @@ lemma controlRep_iff {n : ℕ} {A : Type*} [MetricSpace A] [CompactSpace A] [Non
   · rintro ⟨h1, h2, h3, h4, h5⟩; exact ⟨h1, h2, h3, h4, h5⟩
   · rintro ⟨h1, h2, h3, h4, h5⟩; exact ⟨h1, h2, h3, h4, h5⟩
 
-lemma isPolicyIterationSeq_toXT {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0}
-    {A : Type*} {c : Euc n → A → ℝ} {b : Euc n → A → Euc n}
-    {g : Euc n → ℝ} (hg : NewtonViscousHJ.IsInitC2Alpha n α g)
-    {a : ℕ → Euc n → ℝ → A} {u : ℕ → Euc n → ℝ → ℝ}
-    (hpol : NewtonViscousHJ.IsPolicyIterationSeq n T α c b g a u) :
-    Papers.newton_viscous_hj_short.IsPolicyIterationSeq c b (toInitSpace hg)
-      (fun k p ↦ a k (Papers.newton_viscous_hj_short.slabSpace p)
-        (Papers.newton_viscous_hj_short.slabTimeVal p))
-      (fun k ↦ toXT hT (hpol.1 k).1) := by
-  constructor
-  · intro k
-    refine ⟨spatialTrace_toXT_eq hg (hpol.1 k).1 (hpol.1 k).2.1, fun p ↦ ?_⟩
-    have hp := Papers.newton_viscous_hj_short.slabMk_slabSpace_slabTime p
-    let x := Papers.newton_viscous_hj_short.slabSpace p
-    let t := TauCeti.ParabolicSpaceTime.slabTime p
-    have ht := t.2
-    rw [← hp]
-    have hval : ∀ y, ∀ s ∈ Set.Icc (0 : ℝ) T, xtToFun (toXT hT (hpol.1 k).1) y s = u k y s :=
-      fun y s hs ↦ xtToFun_toXT_eq_on (hpol.1 k).1 y hs
-    have htd : TauCeti.ParabolicC2HolderSpace.timeDerivL (toXT hT (hpol.1 k).1)
-        (TauCeti.ParabolicSpaceTime.slabMk x t) = NewtonViscousHJ.timeDeriv T (u k) x t.1 := by
-      rw [← timeDeriv_xtToFun (toXT hT (hpol.1 k).1) x ht]
-      exact derivWithin_congr (fun s hs ↦ hval x s hs) (hval x t.1 ht)
-    have hgr : Papers.newton_viscous_hj_short.gradVec (toXT hT (hpol.1 k).1)
-        (TauCeti.ParabolicSpaceTime.slabMk x t) = NewtonViscousHJ.spatialGradVec (u k) x t.1 := by
-      rw [← spatialGradVec_xtToFun (toXT hT (hpol.1 k).1) x ht]
-      ext i; simp only [NewtonViscousHJ.spatialGradVec, NewtonViscousHJ.partialDeriv]
-      rw [show (fun y ↦ xtToFun (toXT hT (hpol.1 k).1) y t.1) = fun y ↦ u k y t.1 from
-        funext fun y ↦ hval y t.1 ht]
-    have hlp : Papers.newton_viscous_hj_short.laplVal (toXT hT (hpol.1 k).1)
-        (TauCeti.ParabolicSpaceTime.slabMk x t) =
-        NewtonViscousHJ.spatialLaplAt (fun y ↦ u k y t.1) x := by
-      rw [← spatialLaplAt_xtToFun (toXT hT (hpol.1 k).1) x ht]
-      rw [show (fun y ↦ xtToFun (toXT hT (hpol.1 k).1) y t.1) = fun y ↦ u k y t.1 from
-        funext fun y ↦ hval y t.1 ht]
-    rw [htd, hgr, hlp]
-    exact (hpol.1 k).2.2 x t.1 ht
-  · intro k p a'
-    let x := Papers.newton_viscous_hj_short.slabSpace p
-    let t := TauCeti.ParabolicSpaceTime.slabTime p
-    have ht := t.2
-    have hval : ∀ y, ∀ s ∈ Set.Icc (0 : ℝ) T, xtToFun (toXT hT (hpol.1 k).1) y s = u k y s :=
-      fun y s hs ↦ xtToFun_toXT_eq_on (hpol.1 k).1 y hs
-    have hgr : Papers.newton_viscous_hj_short.gradVec (toXT hT (hpol.1 k).1) p =
-        NewtonViscousHJ.spatialGradVec (u k) x t.1 := by
-      rw [← Papers.newton_viscous_hj_short.slabMk_slabSpace_slabTime p,
-        ← spatialGradVec_xtToFun (toXT hT (hpol.1 k).1) x ht]
-      ext i; simp only [NewtonViscousHJ.spatialGradVec, NewtonViscousHJ.partialDeriv]
-      rw [show (fun y ↦ xtToFun (toXT hT (hpol.1 k).1) y t.1) = fun y ↦ u k y t.1 from
-        funext fun y ↦ hval y t.1 ht]
-    rw [hgr]
-    exact hpol.2 k x t.1 ht a'
+private lemma continuousOn_grad_time {n : ℕ} {T : ℝ} {α : ℝ≥0}
+    {w : Euc n → ℝ → ℝ} (hw : IsParabolicC2Holder n T α w) (x : Euc n) :
+    ContinuousOn (spatialGradVec w x) (Icc 0 T) := by
+  have hd : ContinuousOn (fun t ↦ fderiv ℝ (fun y ↦ w y t) x) (Icc 0 T) :=
+    hw.cont_grad.comp (f := fun t : ℝ ↦ (x, t))
+      (continuousOn_const.prodMk continuousOn_id) fun _ ht ↦ ⟨mem_univ _, ht⟩
+  refine ((Papers.newton_viscous_hj_short.covectorToEucL n).continuous.comp_continuousOn
+    hd).congr ?_
+  intro t _
+  ext i
+  exact (Papers.newton_viscous_hj_short.covectorToEucL_apply
+    (fderiv ℝ (fun y ↦ w y t) x) i).symm
+
+private lemma continuousOn_lapl_time {n : ℕ} {T : ℝ} {α : ℝ≥0}
+    {v : Euc n → ℝ → ℝ} (hv : IsParabolicC2Holder n T α v) (x : Euc n) :
+    ContinuousOn (fun t ↦ spatialLaplAt (fun y ↦ v y t) x) (Icc 0 T) := by
+  have hh : ContinuousOn (spatialHessBilin v x) (Icc 0 T) :=
+    hv.cont_hess.comp (f := fun t : ℝ ↦ (x, t))
+      (continuousOn_const.prodMk continuousOn_id) fun _ ht ↦ ⟨mem_univ _, ht⟩
+  unfold spatialLaplAt
+  refine continuousOn_finsetSum _ fun i _ ↦ ?_
+  let e : Euc n := EuclideanSpace.single i 1
+  have he : ContinuousOn (fun _ : ℝ ↦ e) (Icc 0 T) := continuousOn_const
+  refine ((hh.clm_apply he).clm_apply he).congr ?_
+  intro t ht
+  have hd := ((ContinuousLinearMap.apply ℝ ℝ e).hasFDerivAt.comp x
+    (hv.hasSpatialHess t ht x).hasFDerivAt).fderiv
+  have hde := congrArg (fun L : Euc n →L[ℝ] ℝ ↦ L e) hd
+  exact hde
+
+/-- The Newton equation extends to the endpoints by continuity of its residual.
+This applies after the policy coefficients have been identified with the Newton coefficients,
+without any continuity hypothesis on the selected policy itself. -/
+lemma isNewtonStep_of_interior {n : ℕ} {T : ℝ} (hT : 0 < T) {α : ℝ≥0}
+    {H : Euc n → Euc n → ℝ} (hH : NewtonViscousHJ.AssumpA2 H)
+    {g : Euc n → ℝ} {u v : Euc n → ℝ → ℝ}
+    (hu : NewtonViscousHJ.IsParabolicC2Holder n T α u)
+    (hv : NewtonViscousHJ.IsParabolicC2Holder n T α v)
+    (hi : ∀ x : Euc n, v x 0 = g x)
+    (heq : ∀ x : Euc n, ∀ t ∈ Ioo (0 : ℝ) T,
+      timeDeriv T v x t + ⟪gradP H x (spatialGradVec u x t), spatialGradVec v x t⟫_ℝ -
+        spatialLaplAt (fun y ↦ v y t) x +
+        (H x (spatialGradVec u x t) -
+          ⟪gradP H x (spatialGradVec u x t), spatialGradVec u x t⟫_ℝ) = 0) :
+    NewtonViscousHJ.IsNewtonStep n T α H g u v := by
+  refine ⟨hv, hi, fun x ↦ ?_⟩
+  have hs : ContinuousOn (fun t : ℝ ↦ (x, t)) (Icc 0 T) :=
+    continuousOn_const.prodMk continuousOn_id
+  have hm : MapsTo (fun t : ℝ ↦ (x, t)) (Icc 0 T) (univ ×ˢ Icc 0 T) :=
+    fun _ ht ↦ ⟨mem_univ _, ht⟩
+  have hgu := continuousOn_grad_time hu x
+  have hgv := continuousOn_grad_time hv x
+  have htime : ContinuousOn (timeDeriv T v x) (Icc 0 T) := hv.cont_time.comp hs hm
+  have hlap := continuousOn_lapl_time hv x
+  have hHx : ContDiff ℝ 3 (H x) :=
+    hH.smooth.comp (contDiff_const.prodMk contDiff_id)
+  have hHval := hHx.continuous.comp_continuousOn hgu
+  have hb : ContinuousOn (fun t ↦ gradP H x (spatialGradVec u x t)) (Icc 0 T) := by
+    rw [gradP_fun_eq]
+    exact (Papers.newton_viscous_hj_short.covectorToEucL n).continuous.comp_continuousOn
+      ((hHx.continuous_fderiv (by norm_num)).comp_continuousOn hgu)
+  have hres := ((htime.add (hb.inner (𝕜 := ℝ) hgv)).sub hlap).add
+    (hHval.sub (hb.inner (𝕜 := ℝ) hgu))
+  exact fun t ht ↦ Set.EqOn.of_subset_closure (fun s hs ↦ heq x s hs) hres
+    (continuousOn_const (c := (0 : ℝ))) Ioo_subset_Icc_self (by rw [closure_Ioo hT.ne]) ht
 
 /-! ## Section 5: Symmetric Matrices and Fully Nonlinear Bridges -/
 
@@ -1069,7 +1080,7 @@ lemma hasFiniteSpatialHolder_iff (n : ℕ) (T : ℝ) (s : ℕ) (σ : ℝ) {F : T
 /-- Translate a `NewtonViscousHJ.SmoothingKernel` into the internal proof kernel type. -/
 def toProofKernel {n r : ℕ} (K : NewtonViscousHJ.SmoothingKernel n r) :
     Papers.newton_viscous_hj_short.SmoothingKernel n r :=
-  ⟨K.fn, K.smooth, K.support_subset, K.integral_eq_one, K.even_symm, K.vanishing_moments⟩
+  ⟨K.fn, K.smooth, K.compact_support, K.integral_eq_one, K.vanishing_moments⟩
 
 lemma smoothOp_eq {n r : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (K : NewtonViscousHJ.SmoothingKernel n r) (θ : ℝ) (w : Euc n → ℝ → F) :
@@ -1174,17 +1185,10 @@ lemma isotropicCb_iff (n : ℕ) (T : ℝ) (k : ℕ) (u : Euc n → ℝ → ℝ) 
 lemma torusMeasure_eq (n : ℕ) :
     NewtonViscousHJ.torusMeasure n = Papers.newton_viscous_hj_short.torusMeasure n := rfl
 
-lemma smoothPeriodic_iff (n : ℕ) (T : ℝ) (v : Euc n → ℝ → ℝ) :
-    NewtonViscousHJ.SmoothPeriodic n T v ↔
-      Papers.newton_viscous_hj_short.SmoothPeriodic n T v := by
-  constructor
-  · rintro ⟨h1, h2, h3, h4, h5, h6, h7⟩; exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
-  · rintro ⟨h1, h2, h3, h4, h5, h6, h7⟩; exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
-
 lemma pinnHamBound_iff {n : ℕ} (H : Euc n → Euc n → ℝ) (M₁ M₂ : ℝ) :
     NewtonViscousHJ.PinnHamBound H M₁ M₂ ↔
       Papers.newton_viscous_hj_short.PinnHamBound H M₁ M₂ := by
-  have hg_fun : (fun q : Euc n × Euc n ↦ NewtonViscousHJ.gradP H q.1 q.2) =
+  have hg_fun : Function.uncurry (NewtonViscousHJ.gradP H) =
       fun q ↦ Papers.newton_viscous_hj_short.gradP H q.1 q.2 :=
     funext fun q ↦ gradP_eq H q.1 q.2
   constructor
@@ -1204,34 +1208,95 @@ lemma slabL2Norm_eq (n : ℕ) (T : ℝ) (F : Euc n → ℝ → ℝ) :
 lemma energyNorm_eq (n : ℕ) (T : ℝ) (z : Euc n → ℝ → ℝ) :
     NewtonViscousHJ.energyNorm n T z = Papers.newton_viscous_hj_short.energyNorm n T z := rfl
 
-lemma pinnResidual_eq {n : ℕ} (H : Euc n → Euc n → ℝ) (v : Euc n → ℝ → ℝ) (x : Euc n) (t : ℝ) :
-    NewtonViscousHJ.pinnResidual H v x t = Papers.newton_viscous_hj_short.pinnResidual H v x t :=
+/-! The internal energy estimate uses functions defined smoothly for all times.
+Only their values and derivatives on the closed slab enter the certificate. -/
+
+section Slab
+variable {n : ℕ} {T : ℝ} {u u' v v' : Euc n → ℝ → ℝ}
+
+lemma slabL2Norm_congr (hT : 0 ≤ T) (heq : ∀ t ∈ Icc (0 : ℝ) T, ∀ x, u' x t = u x t) :
+    Papers.newton_viscous_hj_short.slabL2Norm n T u' = slabL2Norm n T u := by
+  rw [← slabL2Norm_eq]
+  unfold slabL2Norm
+  apply congrArg Real.sqrt
+  apply intervalIntegral.integral_congr
+  rw [uIcc_of_le hT]
+  exact fun t ht ↦ congrArg (torusL2Sq n) (funext (heq t ht))
+
+lemma energyNorm_congr (hT : 0 ≤ T) (heq : ∀ t ∈ Icc (0 : ℝ) T, ∀ x, u' x t = u x t) :
+    Papers.newton_viscous_hj_short.energyNorm n T u' = energyNorm n T u := by
+  rw [← energyNorm_eq]
+  unfold energyNorm
+  apply congrArg Real.sqrt
+  congr 1
+  · apply congrArg sSup
+    exact Set.EqOn.image_eq fun t ht ↦ congrArg (torusL2Sq n) (funext (heq t ht))
+  · apply intervalIntegral.integral_congr
+    rw [uIcc_of_le hT]
+    exact fun t ht ↦ congrArg (torusGradL2Sq n) (funext (heq t ht))
+
+namespace PeriodicExtension
+
+lemma init (hu : PeriodicExtension T u u') (hT : 0 ≤ T) {g : Euc n → ℝ}
+    (hi : ∀ x, u x 0 = g x) (x : Euc n) : u' x 0 = g x :=
+  (hu.value 0 ⟨le_rfl, hT⟩ x).trans (hi x)
+
+lemma grad (hu : PeriodicExtension T u u') {t : ℝ} (ht : t ∈ Icc 0 T) (x : Euc n) :
+    Papers.newton_viscous_hj_short.spatialGrad u' x t = spatialGradVec u x t := by
+  change spatialGradVec u' x t = _
+  unfold spatialGradVec
+  rw [show (fun y ↦ u' y t) = (fun y ↦ u y t) from funext (hu.value t ht)]
+
+lemma lapl (hu : PeriodicExtension T u u') {t : ℝ} (ht : t ∈ Icc 0 T) (x : Euc n) :
+    Papers.newton_viscous_hj_short.spatialLapl u' x t = spatialLaplAt (fun y ↦ u y t) x :=
+  congrArg (fun f ↦ spatialLaplAt f x) (funext (hu.value t ht))
+
+lemma add (hu : PeriodicExtension T u u') (hv : PeriodicExtension T v v')
+    (su : SmoothPeriodic n T u) (sv : SmoothPeriodic n T v) :
+    PeriodicExtension T (fun x t ↦ u x t + v x t) (fun x t ↦ u' x t + v' x t) where
+  smooth := hu.smooth.add hv.smooth
+  value t ht x := congrArg₂ (· + ·) (hu.value t ht x) (hv.value t ht x)
+  time t ht x := by
+    rw [Papers.newton_viscous_hj_short.timeDerivAt_add hu.smooth hv.smooth,
+      hu.time t ht, hv.time t ht]
+    exact (derivWithin_fun_add (su.hasDerivWithinAt_time x t ht).differentiableWithinAt
+      (sv.hasDerivWithinAt_time x t ht).differentiableWithinAt).symm
+
+lemma residual (hu : PeriodicExtension T u u') (H : Euc n → Euc n → ℝ)
+    {t : ℝ} (ht : t ∈ Icc 0 T) (x : Euc n) :
+    Papers.newton_viscous_hj_short.pinnResidual H u' x t = pinnResidual T H u x t := by
+  rw [Papers.newton_viscous_hj_short.pinnResidual, hu.time t ht, hu.grad ht, hu.lapl ht]
   rfl
 
-lemma pinnLinearResidual_eq {n : ℕ} (H : Euc n → Euc n → ℝ) (uHat h : Euc n → ℝ → ℝ)
-    (x : Euc n) (t : ℝ) :
-    NewtonViscousHJ.pinnLinearResidual H uHat h x t =
-      Papers.newton_viscous_hj_short.pinnLinearResidual H uHat h x t := by
-  simp only [NewtonViscousHJ.pinnLinearResidual,
-    Papers.newton_viscous_hj_short.pinnLinearResidual, gradP_eq]
+lemma linearResidual (hu : PeriodicExtension T u u') (hv : PeriodicExtension T v v')
+    (H : Euc n → Euc n → ℝ) {t : ℝ} (ht : t ∈ Icc 0 T) (x : Euc n) :
+    Papers.newton_viscous_hj_short.pinnLinearResidual H u' v' x t =
+      pinnLinearResidual T H u v x t := by
+  rw [Papers.newton_viscous_hj_short.pinnLinearResidual, hv.time t ht, hu.grad ht,
+    hv.grad ht, hv.lapl ht, hu.residual H ht, ← gradP_eq]
   rfl
 
-lemma pinnQuadRemainder_eq {n : ℕ} (H : Euc n → Euc n → ℝ) (uHat h : Euc n → ℝ → ℝ)
-    (x : Euc n) (t : ℝ) :
-    NewtonViscousHJ.pinnQuadRemainder H uHat h x t =
-      Papers.newton_viscous_hj_short.pinnQuadRemainder H uHat h x t := by
-  simp only [NewtonViscousHJ.pinnQuadRemainder,
-    Papers.newton_viscous_hj_short.pinnQuadRemainder, gradP_eq]
-  rfl
+lemma remainder (hu : PeriodicExtension T u u') (hv : PeriodicExtension T v v')
+    (H : Euc n → Euc n → ℝ) {t : ℝ} (ht : t ∈ Icc 0 T) (x : Euc n) :
+    Papers.newton_viscous_hj_short.pinnQuadRemainder H u' v' x t =
+      pinnQuadRemainder H u v x t := by
+  simp only [Papers.newton_viscous_hj_short.pinnQuadRemainder, hu.grad ht, hv.grad ht,
+    ← gradP_eq, pinnQuadRemainder]
 
-lemma pinnCertificate_eq {n : ℕ} (H : Euc n → Euc n → ℝ) (M₂ T : ℝ) (uHat h : Euc n → ℝ → ℝ) :
-    NewtonViscousHJ.pinnCertificate H M₂ T uHat h =
-      Papers.newton_viscous_hj_short.pinnCertificate H M₂ T uHat h := by
-  have hlin : NewtonViscousHJ.pinnLinearResidual H uHat h =
-      Papers.newton_viscous_hj_short.pinnLinearResidual H uHat h :=
-    funext fun x ↦ funext fun t ↦ pinnLinearResidual_eq H uHat h x t
-  simp only [NewtonViscousHJ.pinnCertificate, Papers.newton_viscous_hj_short.pinnCertificate,
-    slabL2Norm_eq, hlin]
-  rfl
+lemma gradSq (hu : PeriodicExtension T u u') (hT : 0 ≤ T) :
+    Papers.newton_viscous_hj_short.slabL2Norm n T
+        (fun x t ↦ ‖Papers.newton_viscous_hj_short.spatialGrad u' x t‖ ^ 2) =
+      slabL2Norm n T (fun x t ↦ ‖spatialGradVec u x t‖ ^ 2) :=
+  slabL2Norm_congr hT fun _ ht x ↦ by rw [hu.grad ht]
+
+lemma certificate (hu : PeriodicExtension T u u') (hv : PeriodicExtension T v v')
+    (hT : 0 ≤ T) (H : Euc n → Euc n → ℝ) (M₂ : ℝ) :
+    Papers.newton_viscous_hj_short.pinnCertificate H M₂ T u' v' =
+      pinnCertificate H M₂ T u v := by
+  unfold Papers.newton_viscous_hj_short.pinnCertificate pinnCertificate
+  rw [hv.gradSq hT, slabL2Norm_congr hT (fun t ht ↦ hu.linearResidual hv H ht)]
+
+end PeriodicExtension
+end Slab
 
 end NewtonViscousHJ.Bridge

@@ -3,26 +3,14 @@ version: "v0.4"
 project:
   name: "Newton's Method and Policy Iterations for Viscous Hamilton--Jacobi Equations (main_short.tex)"
   description: >-
-    Standalone Lean 4 formalization of Sections 2--7 of the revised manuscript
-    main_short.tex of "Newton's Method and Policy Iterations for Viscous
-    Hamilton--Jacobi Equations" by Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim,
-    Hung V. Tran, and Yuming P. Zhang. Twenty-three main statements are
-    specified in Challenge.lean (importing only Mathlib) and proved without
-    sorry in Solution.lean: smooth Hamiltonian truncation and Newton-step
-    well-posedness (Remarks 2 and 3); global L-infinity exponential convergence
-    and local quadratic convergence in parabolic Holder norms (Theorems 3.1 and
-    3.2); classical policy iteration coincidence and convergence (Lemma 4.1 and
-    Corollary 4.2); local quadratic convergence for uniformly parabolic fully
-    nonlinear equations (Theorem 5.1); spatial smoothing, small-viscosity
-    uniform linear estimates, heat Duhamel gradient Holder bounds, residual
-    identity, one-step Nash--Moser estimate with explicit continuous residual
-    extension, and small-viscosity Nash--Moser convergence criterion with
-    isotropic C_b^{m+6} initial guess (Theorem 6.1, Lemmas 6.2--6.5 and 6.7,
-    Corollary 6.6, Proposition 6.8); and deterministic a posteriori PINN
-    residual energy certificates on the periodic torus with exponential-weight
-    constant sqrt(2) * exp((1 + B^2) * T / 2) (Lemmas 7.1--7.3, Theorem 7.4,
-    and Remark after Theorem 7.4). Section 8 numerical experiments are out of
-    scope.
+    Standalone Lean 4 formalization of six main results shared by main_short.tex
+    and main_revised.tex. The challenge covers global geometric and local
+    quadratic convergence of Newton's method, equivalence and convergence of
+    classical policy iteration, local quadratic convergence for fully nonlinear
+    parabolic equations, a small-viscosity Nash--Moser convergence criterion,
+    and an a posteriori PINN energy error bound on the torus. Challenge.lean
+    imports only Mathlib. Solution.lean imports the proofs of these results
+    and the supporting analysis from Sections 2--7.
   authors:
     - "Diogo A. Gomes"
     - "Xiaoqin Guo"
@@ -52,15 +40,14 @@ sources:
     author_endorsement: "not-contacted"
     source_category: "other"
     location: >-
-      Remarks 2 and 3, Theorems 3.1 and 3.2, Lemma 4.1, Corollary 4.2,
-      Theorem 5.1, Theorem 6.1, Lemmas 6.2--6.5, Corollary 6.6, Lemma 6.7,
-      Proposition 6.8, Lemmas 7.1--7.3, Theorem 7.4, and Remark after
-      Theorem 7.4.
+      Theorems 3.1 and 3.2, Corollary 4.2, and Theorems 5.1, 6.1 and 7.4
+      in both main_short.tex and main_revised.tex.
     note: >-
-      Formalized from the authors' revised manuscript main_short.tex
+      The proof development uses the authors' original main_short.tex snapshot
       (SHA-256 f26cf775640e2667ec4b8012f398120a4a38129c5cb3d7ce3bdca5ae1f5327a2),
-      independent of the earlier arxiv:2611.15678v1 formalization. Section 8
-      (numerical experiments) is not formalized.
+      independent of the earlier arxiv:2611.15678v1 formalization. The source
+      manifest separately identifies the two manuscripts used to select the
+      challenge targets. Section 8 (numerical experiments) is out of scope.
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-papers"
@@ -77,10 +64,12 @@ status:
   sorry_count: 0
   sorry_in_definitions: 0
   scope: >-
-    All 23 target statements listed in comparator.json covering Sections 2--7
-    of main_short.tex, plus their complete proof development and vendored
-    PaperLib dependency cone. Intentional proof holes in Challenge.lean are
-    separate from the sorry-free Solution.lean proofs.
+    The six targets in comparator.json cover the main results of Sections 3--7.
+    The standalone challenge contains only definitions used by these targets.
+    Solution.lean retains the additional definitions and 17 supporting results
+    from Sections 2--7.
+    The sorry counts refer to the solution. Challenge.lean has one intentional
+    placeholder for each target.
 
 review:
   status: "agent-reviewed"
@@ -94,6 +83,18 @@ automation:
         Formalization adapted for full proof fidelity to main_short.tex,
         independent Challenge specification, Bridge layer, and packaging
         prepared by Antigravity agents with Lean compiler feedback.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "Codex"
+      tool_setup: >-
+        Compared the two manuscripts, narrowed the challenge to six shared
+        results and made the convergence radius bounds explicit. Proved
+        existence and coincidence of policy iterates from an initial evaluation,
+        generalized smoothing to compactly supported kernels without symmetry,
+        exposed the initial time derivative and residual regularity of the iterates,
+        and proved the PINN estimate under regularity on the closed time interval.
+        Shortened the challenge with transparent abbreviations and verified all
+        six proofs against the earlier expanded statements.
     - method: "manual"
       tool_setup: >-
         Diogo A. Gomes provided the revised manuscript main_short.tex and
@@ -105,17 +106,25 @@ fidelity:
   divergences: >-
     Challenge.lean imports only Mathlib and defines the parabolic Holder spaces
     IsInitC2Alpha and IsParabolicC2Holder directly on raw functions with the
-    explicit paper norm parabolicC2Norm; NewtonViscousHJ/Bridge.lean proves
+    explicit paper norm parabolicC2Norm. NewtonViscousHJ/Bridge.lean proves
     exact equivalence to TauCeti's CkHolderSpace and ParabolicC2HolderSpace
-    used inside the proofs. Theorems 3.2 and 5.1 and Corollary 4.2 are stated
-    directly in parabolicC2Norm. Lemma 6.4 explicitly returns jointly
-    continuous spatial derivatives through order s (HasContBoundedSpatialDerivs)
-    via the revised comparison + Lemma 6.5 Holder + interpolation Cauchy limit
-    (non-circularly). Proposition 6.8 formalizes the explicit continuous
-    extension residualExtension agreeing with viscousResidual on (0, T].
+    used inside the proofs. Theorem 3.1 takes the global bound on D_p H
+    explicitly, so the constant depends only on T and this bound. The proof
+    for modified Hamiltonians follows as a special case. Theorems 3.2 and 5.1
+    and Corollary 4.2 use parabolicC2Norm and explicitly give
+    0 < delta_0 <= 1 and C_* delta_0 <= 1/2.
+    Corollary 4.2 requires the policy equation on the open cylinder and
+    constructs a sequence from an evaluated initial policy. The values agree
+    on the closed slab with every Newton sequence from the same starting value.
+    The global constant depends only on T and a bound for D_p H or b.
     Theorem 6.1 uses the isotropic C_b^{m+6} predicate IsotropicCb with
-    Hamiltonian regularity HamLocalSmooth n (m + 6) H, the rescaled Step 2
-    quantity Y_i, and the two-term Step 3 residual bound. Lemma 7.1 uses the
-    exponential-weight test function 2 exp(-At) z (A = 1 + B^2) with exact
-    constant sqrt(2) * exp((1 + B^2) * T / 2). Section 8 numerical experiments
-    are out of scope.
+    Hamiltonian regularity HamLocalSmooth n (m + 6) H. SmoothingKernel
+    requires smoothness, compact support, unit mass and the vanishing
+    moments in (6.4). The support radius may depend on the kernel.
+    Each iterate has a right time derivative at zero. Its residual has
+    bounded jointly continuous spatial derivatives through order m+3.
+    Theorem 7.4 uses the explicit stability constant sqrt(2) * exp((1 + M_1^2) * T / 2)
+    from the short manuscript. SmoothPeriodic and the time derivatives in
+    the residuals are restricted to [0,T]. An extension by reflection lets
+    the proof apply the internal energy estimate while preserving the
+    values and derivatives on this interval.

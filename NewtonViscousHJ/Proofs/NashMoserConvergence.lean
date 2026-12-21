@@ -380,7 +380,9 @@ theorem theorem_6_1_nash_moser_criterion_of_initGuess {μ : ℝ} (hμ0 : 0 ≤ �
               uSeq 0 = u0 ∧
               (∀ k : ℕ, IsClassicalParabolicSol n T (uSeq k) ∧
                 (∀ x : Euc n, uSeq k x 0 = g x) ∧
-                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k)) ∧
+                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k) ∧
+                (∀ x : Euc n, HasDerivWithinAt (uSeq k x) (timeDeriv T (uSeq k) x 0) (Icc 0 T) 0) ∧
+                HasContBoundedSpatialDerivs n T (m + 3) (viscousResidual T ε H (uSeq k))) ∧
               (∀ k : ℕ, SolvesViscousLin n T ε
                 (fun x t ↦ hamGradP H x (spatialGradVec
                   (smoothedIterate K (θ₀ ^ (χ ^ k)) g (uSeq k)) x t))
@@ -470,7 +472,8 @@ theorem theorem_6_1_nash_moser_criterion_of_initGuess {μ : ℝ} (hμ0 : 0 ≤ �
       (fun k ↦ (stSeq k).res_cb.bounded.mono (by omega : m ≤ m + 3))
       htail_tend hres_tend hu_sub_rate fun k ↦ (h_ind k).1
   refine ⟨uSeq, u, nmSeq_zero hm hT hε hε1 hθ hχ_gt1 hσ0 hσ1 K hH hu0,
-    fun k ↦ ⟨(stSeq k).classical, (stSeq k).init_eq, (stSeq k).u_cb⟩,
+    fun k ↦ ⟨(stSeq k).classical, (stSeq k).init_eq, (stSeq k).u_cb, (stSeq k).td0,
+      (stSeq k).res_cb⟩,
     fun k ↦ (nmCorr_solves hm hT hε hε1 hθ hχ_gt1 hσ0 hσ1 K hH hu0 k).1, ?_,
     fun k ↦ ?_, hu_cl, hu_cb, hu_g, hpde_u, hu_rate⟩
   · intro uSeq' hu0' hstep' k x t ht
@@ -497,7 +500,9 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
               uSeq 0 = u0 ∧
               (∀ k : ℕ, IsClassicalParabolicSol n T (uSeq k) ∧
                 (∀ x : Euc n, uSeq k x 0 = g x) ∧
-                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k)) ∧
+                HasContBoundedSpatialDerivs n T (m + 4) (uSeq k) ∧
+                (∀ x : Euc n, HasDerivWithinAt (uSeq k x) (timeDeriv T (uSeq k) x 0) (Icc 0 T) 0) ∧
+                HasContBoundedSpatialDerivs n T (m + 3) (viscousResidual T ε H (uSeq k))) ∧
               (∀ k : ℕ, SolvesViscousLin n T ε
                 (fun x t ↦ hamGradP H x (spatialGradVec
                   (smoothedIterate K (θ₀ ^ (χ ^ k)) g (uSeq k)) x t))
@@ -978,8 +983,9 @@ theorem witness_section_6 :
     linarith
   exact ⟨witnessH6, witnessG6, witnessU06, a, χ, Θ_star, C, ε, θ₀, K, uSeq, u,
     witnessH6_smooth, witnessU06_iso, fun _ ↦ rfl, ha_gt1, ha_lt2, hχ_gt1, hχ_lt2, hΘ_ge2, hC_pos,
-    hε_pos, hε_le1, hθ_geΘ, hboot, hR0_le, hu0_eq, huSeq_cl, hstep_sol, hR_decay, hu_cl, hu_cb,
-    hu_g, hpde_u, hu_rate, hu_ne⟩
+    hε_pos, hε_le1, hθ_geΘ, hboot, hR0_le, hu0_eq,
+    fun k ↦ ⟨(huSeq_cl k).1, (huSeq_cl k).2.1, (huSeq_cl k).2.2.1⟩,
+    hstep_sol, hR_decay, hu_cl, hu_cb, hu_g, hpde_u, hu_rate, hu_ne⟩
 
 end
 

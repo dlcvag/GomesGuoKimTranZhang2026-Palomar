@@ -227,8 +227,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/FullyNonlinearSetup.lean",
       "source_sha256": "4788721bd5a14b6a56bf73400b9af83375448136b2e2c37a4b7a9935ae17e93f",
-      "sha256": "30031d2888734402545cb524dafc9f8cd00143c8064df8738bd0a0c4e19446e7",
-      "lines": 983
+      "sha256": "5bb57098040359cd4085e4a9e00cfc9a49d729a4018d730ba5cd975fe1200630",
+      "lines": 983,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.GlobalConvergence",
@@ -283,16 +284,18 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserConvergence.lean",
       "source_sha256": "ecd88ee0f2a6adcfecc8c9408f5eb2fde1902a0c3f4fa7dfc29301cd0a3a9ef2",
-      "sha256": "830f89d842d7dc5a1642890cf36ee795738d32ffdfa3781e35bbdec187b69194",
-      "lines": 989
+      "sha256": "9d039bd6b0eccf9efa1df88409ba11e86f93e75f8ae15a8162e63fa19723b76b",
+      "lines": 995,
+      "adaptation": "Exposed the initial time derivative and bounded continuous spatial derivatives of the residuals in Theorem 6.1."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserInduction",
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserInduction.lean",
       "source_sha256": "cf0917479e3cced6d854119788e5f005fd56b24cf29565d57b00d0edad43910e",
-      "sha256": "17f03ca61a8a17212ae9d3d5dad400de6f8a5ddda59fe9ae18960ad1694dbba3",
-      "lines": 1082
+      "sha256": "4d3662b16d396bb6586a2caae7dab249eb4d525d35ecdc83db9048528122858d",
+      "lines": 1082,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserIntegrals",
@@ -307,16 +310,18 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserParams.lean",
       "source_sha256": "1ad5ff535fa5d8ec8cacae413b2c51f36bac1634f851b36a44e92e53612b5e5a",
-      "sha256": "dc2ae2391afd1baa7704eff64045f682cc8f0b28629049ec1f9431652f982d67",
-      "lines": 361
+      "sha256": "53adf6171fa72b73ddef445977e571ee1c812b97d56415f66062fa9c8133d941",
+      "lines": 361,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserStep",
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserStep.lean",
       "source_sha256": "4e42f0f8f947fca6ff3bdb7ed4df3974ffeb4950d47fcd4588e330672e7aea46",
-      "sha256": "ac34a265e9f842bea4a8bfb6b36ea709631baf51e54a9fdc4a4a771846db2460",
-      "lines": 1495
+      "sha256": "2d274ebb15f4efacc13ecc780dabb0c1ff71f4ddca1294ed6e4d804d241c06ff",
+      "lines": 1495,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NewtonSetup",
@@ -339,8 +344,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/PINNCertificate.lean",
       "source_sha256": "eda6109074fbd64d64ea814136d45097c5e788169dba475ad416cf9428748dbb",
-      "sha256": "d7b0cf7fe65f0d5e09e10fb483b6f2e16061147edcd54939bc3d67ae8e63fe26",
-      "lines": 1128
+      "sha256": "f92a78e271a3df4425f88cf80354c55585166995b7db4e3ac3681b04202f7bd3",
+      "lines": 1128,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.PolicyIteration",
@@ -363,8 +369,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/SmoothingKernel.lean",
       "source_sha256": "87d11cf029e459dd8a1d43b7a3565126947a9e105838fc02da93216275177654",
-      "sha256": "19667d21080a0b8e057e5adec6283555f90ad7a44f60c283892cf17357b3963c",
-      "lines": 1182
+      "sha256": "0f4493eac7e941edc1463b7cf90f084c9af6a5810f94cad90b142d3bb01bf825",
+      "lines": 1169,
+      "adaptation": "Generalized the kernel and convolution proofs to arbitrary compact support without symmetry."
     },
     {
       "module": "NewtonViscousHJ.Proofs.SpatialHolder",
@@ -387,8 +394,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/SpatialSmoothing.lean",
       "source_sha256": "7ab528efcd7e7e118265d444d16feee89bc583d1bce284a14e79c19bc3b92b34",
-      "sha256": "6a32ed886491566d68c45741a54355f454c2d235e8e18306acfae29f6a712c91",
-      "lines": 1279
+      "sha256": "d6a7ac1181f964f965b02dcc479bc272b80c05555d8d51c64ff3bf604e52c20e",
+      "lines": 1283,
+      "adaptation": "Carried the support radius through the spatial Taylor estimate and absorbed it into the approximation constant."
     },
     {
       "module": "NewtonViscousHJ.Proofs.SpatialTame",
@@ -411,8 +419,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/TorusEnergy.lean",
       "source_sha256": "f67ab3792f4f05e304f38f883c52c1424d083f26fe33fb9510e0b8b81abdb820",
-      "sha256": "be7331a469d66153c2fb89961548e6a39cb708d9277d04e774378a8463a64b9e",
-      "lines": 835
+      "sha256": "bb5bc7fef67a9899113baa0b27a01fcd02f52092c457de23105222aa22c5f3a1",
+      "lines": 835,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels."
     },
     {
       "module": "NewtonViscousHJ.Proofs.ViscousMaxPrinciple",
@@ -431,44 +440,76 @@
     "bytes": 95689,
     "note": "Exact snapshot of main_short.tex formalized in newton-viscous-hj-short (independent of arXiv:2611.15678v1); raw TeX is not committed."
   },
+  "challenge_manuscripts": [
+    {
+      "filename": "main_short.tex",
+      "included_in_repo": false,
+      "sha256": "5a45ad8ac201c8740d9f070c11571f83613db5eb01d35b8bc436ad6e18cd6ad7",
+      "lines": 2658,
+      "bytes": 96148
+    },
+    {
+      "filename": "main_revised.tex",
+      "included_in_repo": false,
+      "sha256": "013b813111e7037898a3ce5da4bbca61febf25170e21ba1ba1fd4e463aafe8a9",
+      "lines": 3860,
+      "bytes": 139608
+    }
+  ],
   "submission_files": [
     {
       "path": "Challenge.lean",
-      "sha256": "b14f57c25707d8cd94124319dcd89be33054783028cac499adc45fce57a51d7d",
-      "lines": 960,
-      "bytes": 54168,
+      "sha256": "836f0d0886aead9469bdbd8511e64b5d76e3931acd8ee60fae01f441c6f59214",
+      "lines": 606,
+      "bytes": 33277,
       "module": "Challenge",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/Spec/Definitions.lean",
-      "sha256": "5c4280de4eedf36d2bc2406fb3ec9ab8ad74eb5a406a46a2234c53540bf575e4",
-      "lines": 565,
-      "bytes": 30541,
+      "sha256": "cef810abbbcc3791f03344ea5713d4d5f4c1b286999e1aa0adfa5d63e7616a52",
+      "lines": 556,
+      "bytes": 29817,
       "module": "NewtonViscousHJ.Spec.Definitions",
       "origin": "authored for Palomar submission"
     },
     {
+      "path": "NewtonViscousHJ/TimeExtension.lean",
+      "sha256": "8fd35966a2a0989b04157b8c8f0975616c1053c7dd86a9e169c345ace74dc5ac",
+      "lines": 139,
+      "bytes": 6144,
+      "module": "NewtonViscousHJ.TimeExtension",
+      "origin": "authored for Palomar submission"
+    },
+    {
+      "path": "NewtonViscousHJ/PeriodicExtension.lean",
+      "sha256": "675ce8614ea5b69a42b2a1f318ea47995d3d993ef5e07557ef8ac3a908c4c833",
+      "lines": 124,
+      "bytes": 6164,
+      "module": "NewtonViscousHJ.PeriodicExtension",
+      "origin": "authored for Palomar submission"
+    },
+    {
       "path": "NewtonViscousHJ/Bridge.lean",
-      "sha256": "f6dd9ebb4e722f349ee60d4262a9fc0e88d93df56306dda150e5fd1ebdd45c10",
-      "lines": 1237,
-      "bytes": 70884,
+      "sha256": "0f1fc8e5e798cfd4307335d0b8de36d5a6c70561e9705b8f72a74aa52acd774c",
+      "lines": 1302,
+      "bytes": 73725,
       "module": "NewtonViscousHJ.Bridge",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/MainTheorems.lean",
-      "sha256": "76a7a9c8e339cf36e39a220a3fccabc7ade607d2987e421a7a6c07ab47cafaa3",
-      "lines": 745,
-      "bytes": 45757,
+      "sha256": "83455ac4e8b2fc98d2f36ebc01ae91f48f0fb69e2e1a81a7092bac97b13b2c6d",
+      "lines": 813,
+      "bytes": 49206,
       "module": "NewtonViscousHJ.MainTheorems",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "Solution.lean",
-      "sha256": "fb1af75f043c3d038b65a16dad0af204f6da05b3b4cf3f3205b6d02a1c10b3a7",
-      "lines": 13,
-      "bytes": 641,
+      "sha256": "4135d210bb68f8d76f9285e73c82d24061a40dad50014a700367773bcfe72e14",
+      "lines": 12,
+      "bytes": 562,
       "module": "Solution",
       "origin": "authored for Palomar submission"
     }
@@ -477,9 +518,9 @@
     "paperlib_modules": 22,
     "paperlib_lines": 13944,
     "proof_modules": 28,
-    "proof_lines": 28036,
-    "submission_files": 5,
-    "submission_lines": 3520,
-    "target_theorems": 23
+    "proof_lines": 28033,
+    "submission_files": 7,
+    "submission_lines": 3552,
+    "target_theorems": 6
   }
 }

@@ -6,3 +6,4 @@
 *.ir
 .DS_Store
 verification/
+deformalization/

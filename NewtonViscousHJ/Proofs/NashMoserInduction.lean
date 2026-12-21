@@ -949,7 +949,7 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
                 spatialHolderNorm n T (m + 3) σ (RSeq k) := by ring
             _ = _ := by rw [hinv, one_mul]
         exact (hlhs ▸ hm).trans_eq (by ring)
-      -- Step 3: 2-term bound (6.27) and closing the induction (`main_short.tex:1796-1831`)
+      -- Use the bound `eq:R-k1-five-terms` in `main_short.tex` to close the induction.
       have hR_k1_m : spatialNorm n T m (RSeq (k + 1)) ≤ θSeq (k + 1) ^ (-a) := by
         have hRk_m := (ih_j k le_rfl).1
         have hu_k := (ih_j k le_rfl).2

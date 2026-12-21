@@ -16,11 +16,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Section 7: PINN Residual Certificates for Inexact Newton Steps
 
-This file formalizes Section 7 (`sec:pinn-certificate`, `main_short.tex:1868-2118`):
-- Nonlinear PDE residual `pinnResidual` (Eq. `(7.2)`), Hamiltonian derivative bounds
-  `PinnHamBound` (Eq. `(7.3)`), linearized residual `pinnLinearResidual` (Eq. `(7.8)`),
-  quadratic remainder `pinnQuadRemainder` (Eq. `(7.15)`), and certificate `pinnCertificate`
-  (Eq. `(7.18)`).
+This file formalizes Section 7 (`sec:pinn-certificate`).
+- Nonlinear residual `pinnResidual` after `eq:pinn-hj` and Hamiltonian derivative bounds
+  `PinnHamBound` (`eq:pinn-bounded-H`).
+- Linearized residual `pinnLinearResidual` (`eq:pinn-rho-natural`), quadratic remainder
+  `pinnQuadRemainder` (`eq:pinn-Q-natural`) and `pinnCertificate` (`eq:pinn-certificate`).
 - Lemma 7.1 (`lemma_7_1_pinn_linear_energy`, `lem:pinn-linear-energy`).
 - Lemma 7.2 (`lemma_7_2_pinn_nonlinear_stability`, `lem:pinn-nonlinear-stability`).
 - Lemma 7.3 (`lemma_7_3_pinn_residual_identity`, `lem:pinn-residual-identity`).
@@ -40,13 +40,13 @@ open scoped NNReal Real InnerProductSpace BigOperators
 
 section Definitions
 
-/-- Viscous Hamilton--Jacobi operator `f[v] := v_t + H(x, Dv) - Δv`, Eq. `(7.2)`. -/
+/-- Viscous Hamilton--Jacobi operator `f[v] := v_t + H(x, Dv) - Δv` defined after `eq:pinn-hj`. -/
 def pinnResidual {n : ℕ} (H : Euc n → Euc n → ℝ) (v : Euc n → ℝ → ℝ)
     (x : Euc n) (t : ℝ) : ℝ :=
   timeDerivAt v x t + H x (spatialGrad v x t) - spatialLapl v x t
 
-/-- Global bounded-derivative hypotheses on the modified Hamiltonian `H` in Eq. `(7.3)`
-(`main_short.tex:1886-1900`): `H ∈ C^2_p` globally, continuous in `(x, p)` together with `D_p H`,
+/-- Bounds on the modified Hamiltonian `H` from `eq:pinn-bounded-H`.
+`H` is globally `C^2` in `p` and jointly continuous in `(x, p)` together with `D_p H`, with
 `‖D_p H‖_{L^∞} ≤ M₁`, and `sup ‖D²_{pp} H‖_{op} ≤ M₂`. -/
 structure PinnHamBound {n : ℕ} (H : Euc n → Euc n → ℝ) (M₁ M₂ : ℝ) : Prop where
   M₁_nonneg : 0 ≤ M₁
@@ -58,7 +58,7 @@ structure PinnHamBound {n : ℕ} (H : Euc n → Euc n → ℝ) (M₁ M₂ : ℝ)
   hessPP_bound : ∀ x p : Euc n, ‖hessPP H x p‖ ≤ M₂
 
 /-- Explicit energy stability constant
-`C(T, B) := √2 * exp((1 + B²) * T / 2)` from Lemma 7.1 (`main_short.tex:1979-1980`). -/
+`C(T, B) := √2 * exp((1 + B²) * T / 2)` from the proof of `lem:pinn-linear-energy`. -/
 def pinnEnergyConst (T B : ℝ) : ℝ :=
   Real.sqrt 2 * Real.exp ((1 + B ^ 2) * T / 2)
 
@@ -77,21 +77,21 @@ lemma pinnEnergyConst_mono {T B₁ B₂ : ℝ} (hT : 0 ≤ T) (hB₁ : 0 ≤ B�
   linarith
 
 /-- Linearized PINN step residual
-`ρ_k := h_t + D_p H(x, D û^k) · Dh - Δh + f[û^k]`, Eq. `(7.8)` (`main_short.tex:1930-1940`). -/
+`ρ_k := h_t + D_p H(x, D û^k) · Dh - Δh + f[û^k]` from `eq:pinn-rho-natural`. -/
 def pinnLinearResidual {n : ℕ} (H : Euc n → Euc n → ℝ) (uHat h : Euc n → ℝ → ℝ)
     (x : Euc n) (t : ℝ) : ℝ :=
   timeDerivAt h x t + ⟪gradP H x (spatialGrad uHat x t), spatialGrad h x t⟫_ℝ -
     spatialLapl h x t + pinnResidual H uHat x t
 
 /-- Quadratic Newton remainder
-`Q_k := H(x, D û^k + Dh) - H(x, D û^k) - D_p H(x, D û^k) · Dh`, Eq. `(7.15)`. -/
+`Q_k := H(x, D û^k + Dh) - H(x, D û^k) - D_p H(x, D û^k) · Dh` from `eq:pinn-Q-natural`. -/
 def pinnQuadRemainder {n : ℕ} (H : Euc n → Euc n → ℝ) (uHat h : Euc n → ℝ → ℝ)
     (x : Euc n) (t : ℝ) : ℝ :=
   H x (spatialGrad uHat x t + spatialGrad h x t) - H x (spatialGrad uHat x t) -
     ⟪gradP H x (spatialGrad uHat x t), spatialGrad h x t⟫_ℝ
 
 /-- Deterministic PINN residual certificate indicator
-`C_{k+1} := ‖ρ_k‖_{L²(Q_T)} + (M₂ / 2) ‖|Dh|²‖_{L²(Q_T)}`, Eq. `(7.18)`. -/
+`C_{k+1} := ‖ρ_k‖_{L²(Q_T)} + (M₂ / 2) ‖|Dh|²‖_{L²(Q_T)}` from `eq:pinn-certificate`. -/
 def pinnCertificate {n : ℕ} (H : Euc n → Euc n → ℝ) (M₂ T : ℝ)
     (uHat h : Euc n → ℝ → ℝ) : ℝ :=
   slabL2Norm n T (pinnLinearResidual H uHat h) +

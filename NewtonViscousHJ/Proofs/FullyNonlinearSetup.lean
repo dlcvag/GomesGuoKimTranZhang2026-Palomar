@@ -522,7 +522,7 @@ end FullyNonlinearDefs
 
 section FullyNonlinearNewton
 
-/-- Classical `X_T` solution of Eq. `(5.1)` (`main_short.tex:834-842`):
+/-- Classical `X_T` solution of `fully-nonlinear`.
 `u_t + F(x, Du, D^2 u) = 0` on `ℝⁿ × [0, T]` and `u(·, 0) = g`. -/
 structure IsClassicalFNSol {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0}
     (F : Euc n → Euc n → SymMat n → ℝ) (g : InitSpace n α) (u : XT n hT α) : Prop where
@@ -916,7 +916,7 @@ lemma fnLinOp_apply {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0} (hα₁ : α
   simp only [HolderSpace.zero_apply, zero_mul, add_zero, hdrift, hdiff]
   ring
 
-/-- One fully nonlinear Newton step Eq. `(5.5)` (`main_short.tex:891-905`), uniquely solving
+/-- One fully nonlinear Newton step from `eq:iter-F`, uniquely solving
 `u^{k+1}_t + D_p F[u^k] · Du^{k+1} + D_X F[u^k] : D^2 u^{k+1} + ℓ^k = 0`, `u^{k+1}(·,0) = g`. -/
 def fnNewtonStep {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
     {F : Euc n → Euc n → SymMat n → ℝ} {lam Lam : ℝ} (hF : AssumpFN F lam Lam)
@@ -956,7 +956,7 @@ lemma fnNewtonStep_unique {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0} (hα�
     (fun p ξ ↦ (fnDiffCoeff_quadForm_bounds hα₁.le hF v p ξ).1)
     (fnEllRhs hα₁.le hF v) g w).mpr ⟨hpde, hinit⟩).symm
 
-/-- Recursive Newton iteration sequence `(u^k)_{k ≥ 0}` for Eq. `(5.5)`. -/
+/-- Recursive Newton iteration sequence `(u^k)_{k ≥ 0}` from `eq:iter-F`. -/
 def fnNewtonSeq {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0} (hα₀ : 0 < α) (hα₁ : α < 1)
     {F : Euc n → Euc n → SymMat n → ℝ} {lam Lam : ℝ} (hF : AssumpFN F lam Lam)
     (g : InitSpace n α) (u0 : XT n hT α) : ℕ → XT n hT α

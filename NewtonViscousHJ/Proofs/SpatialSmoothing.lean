@@ -68,8 +68,9 @@ private lemma kernel_partialDerivAlpha_integrable {n r : ℕ} (K : SmoothingKern
     (α : MultiIndex n) : Integrable (fun y : Euc n ↦ α.partialDerivAlpha K.fn y) := by
   have hcd := MultiIndex.ContDiff.partialDerivAlpha (m := (0 : WithTop ℕ∞))
     (K.smooth α.degree) α (by simp)
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
   exact integrable_of_continuous_support_closedBall (contDiff_zero.mp hcd)
-    (support_partialDerivAlpha_subset α.degree α rfl K.support_subset)
+    (support_partialDerivAlpha_subset α.degree α rfl hK)
 
 private lemma kernel_norm_ge_one {n r : ℕ} (K : SmoothingKernel n r) :
     1 ≤ ∫ y : Euc n, |K.fn y| := by
@@ -87,9 +88,10 @@ private lemma kernel_smul_integrable {n r : ℕ} {F : Type*}
     Integrable (fun y : Euc n ↦ α.partialDerivAlpha K.fn y • g y) := by
   have hcd := MultiIndex.ContDiff.partialDerivAlpha (m := (0 : WithTop ℕ∞))
     (K.smooth α.degree) α (by simp)
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
   have hsupp : Function.support (fun y : Euc n ↦ α.partialDerivAlpha K.fn y • g y) ⊆
-      Metric.closedBall 0 1 := fun y hy ↦
-    support_partialDerivAlpha_subset α.degree α rfl K.support_subset
+      Metric.closedBall 0 R := fun y hy ↦
+    support_partialDerivAlpha_subset α.degree α rfl hK
       fun h0 ↦ hy (by dsimp; rw [h0, zero_smul])
   exact integrable_of_continuous_support_closedBall ((contDiff_zero.mp hcd).smul hg_cont) hsupp
 
@@ -571,11 +573,12 @@ private lemma taylor_rem_term_integrable {n Nstar k : ℕ} {F : Type*}
     Integrable (fun y : Euc n ↦ K.fn y •
       ((k : ℝ) * (α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) •
         ∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) • (g (x + τ • (-θ⁻¹ • y)) - c₀ • g x)) := by
+  obtain ⟨R, _, hK⟩ := K.exists_support_radius
   have hsupp : Function.support (fun y : Euc n ↦ K.fn y •
       ((k : ℝ) * (α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) •
         ∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) • (g (x + τ • (-θ⁻¹ • y)) - c₀ • g x)) ⊆
-      Metric.closedBall 0 1 := fun y hy ↦
-    K.support_subset fun h0 ↦ hy (by dsimp; rw [h0, zero_smul])
+      Metric.closedBall 0 R := fun y hy ↦
+    hK fun h0 ↦ hy (by dsimp; rw [h0, zero_smul])
   refine integrable_of_continuous_support_closedBall ?_ hsupp
   have hcont_mon : Continuous (fun y : Euc n ↦
       (k : ℝ) * (α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) := by
@@ -619,21 +622,22 @@ private lemma taylor_rem_term_integrable {n Nstar k : ℕ} {F : Type*}
   exact (K.smooth 0).continuous.smul (hcont_mon.smul hcont_int)
 
 private lemma taylor_rem_term_norm_le {n Nstar k : ℕ} (hk1 : 1 ≤ k) {F : Type*}
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (K : SmoothingKernel n Nstar) {θ : ℝ}
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (K : SmoothingKernel n Nstar)
+    {R : ℝ} (hR : 0 < R) (hK : Function.support K.fn ⊆ Metric.closedBall 0 R) {θ : ℝ}
     (hθ_pos : 0 < θ) (α : MultiIndex n) (hα_deg : α.degree = k) (x : Euc n)
     {g : Euc n → F} (hg_cont : Continuous g) {M : ℝ} (hM0 : 0 ≤ M) (hg_bd : ∀ z : Euc n, ‖g z‖ ≤ M)
     (c₀ : ℝ) {D : ℝ} (hD0 : 0 ≤ D)
-    (hD_bd : ∀ y ∈ Metric.closedBall (0 : Euc n) 1, ∀ τ ∈ Set.Icc (0 : ℝ) 1,
+    (hD_bd : ∀ y ∈ Metric.closedBall (0 : Euc n) R, ∀ τ ∈ Set.Icc (0 : ℝ) 1,
       ‖g (x + τ • (-θ⁻¹ • y)) - c₀ • g x‖ ≤ D) :
     ‖∫ y : Euc n, K.fn y •
         ((k : ℝ) * (α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) •
           ∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) • (g (x + τ • (-θ⁻¹ • y)) - c₀ • g x)‖ ≤
-      (∫ y : Euc n, |K.fn y|) * ((α.factorial : ℝ))⁻¹ * θ ^ (-(k : ℝ)) * D := by
+      (∫ y : Euc n, |K.fn y|) * ((α.factorial : ℝ))⁻¹ * (θ⁻¹ * R) ^ k * D := by
   have hint := taylor_rem_term_integrable (k := k) (θ := θ) K α x hg_cont hM0 hg_bd c₀
   have hIk_abs : Integrable (fun y : Euc n ↦ |K.fn y|) := by
     simpa only [MultiIndex.partialDerivAlpha_zero] using
       (kernel_partialDerivAlpha_integrable K 0).abs
-  let B_α : ℝ := ((α.factorial : ℝ))⁻¹ * θ ^ (-(k : ℝ)) * D
+  let B_α : ℝ := ((α.factorial : ℝ))⁻¹ * (θ⁻¹ * R) ^ k * D
   have hB0 : 0 ≤ B_α := by positivity
   have hint_b : Integrable (fun y : Euc n ↦ |K.fn y| * B_α) := hIk_abs.mul_const B_α
   calc
@@ -647,20 +651,17 @@ private lemma taylor_rem_term_norm_le {n Nstar k : ℕ} (hk1 : 1 ≤ k) {F : Typ
     _ ≤ ∫ y : Euc n, |K.fn y| * B_α := by
           refine integral_mono hint.norm hint_b fun y ↦ ?_
           rw [norm_smul, Real.norm_eq_abs, norm_smul, Real.norm_eq_abs]
-          by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
-          · have hy1 : ‖y‖ ≤ 1 := by simpa only [Metric.mem_closedBall, dist_zero_right] using hy
-            have hmon_bd : |MultiIndex.monomial (-θ⁻¹ • y.ofLp) α| ≤ θ ^ (-(k : ℝ)) := by
+          by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
+          · have hyR : ‖y‖ ≤ R := by simpa only [Metric.mem_closedBall, dist_zero_right] using hy
+            have hmon_bd : |MultiIndex.monomial (-θ⁻¹ • y.ofLp) α| ≤ (θ⁻¹ * R) ^ k := by
               calc
                 |MultiIndex.monomial (-θ⁻¹ • y.ofLp) α|
                   ≤ ‖(-θ⁻¹ • y : Euc n)‖ ^ α.degree := monomial_abs_le_norm_pow _ α
-                _ ≤ (θ⁻¹) ^ k := by
+                _ ≤ (θ⁻¹ * R) ^ k := by
                     rw [hα_deg, norm_smul, Real.norm_eq_abs, abs_neg,
                       abs_of_pos (inv_pos.mpr hθ_pos)]
                     exact pow_le_pow_left₀ (by positivity)
-                      (by simpa only [mul_one] using
-                        mul_le_mul_of_nonneg_left hy1 (inv_pos.mpr hθ_pos).le) k
-                _ = θ ^ (-(k : ℝ)) := by
-                    rw [inv_pow, ← Real.rpow_natCast, ← Real.rpow_neg hθ_pos.le]
+                      (mul_le_mul_of_nonneg_left hyR (inv_pos.mpr hθ_pos).le) k
             have hint_τ_bd :
                 ‖∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) •
                     (g (x + τ • (-θ⁻¹ • y)) - c₀ • g x)‖ ≤ ((k : ℝ))⁻¹ * D := by
@@ -694,7 +695,7 @@ private lemma taylor_rem_term_norm_le {n Nstar k : ℕ} (hk1 : 1 ≤ k) {F : Typ
                   MultiIndex.monomial (-θ⁻¹ • y.ofLp) α| *
                   ‖∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) •
                     (g (x + τ • (-θ⁻¹ • y)) - c₀ • g x)‖)
-                ≤ |K.fn y| * (((k : ℝ) * ((α.factorial : ℝ))⁻¹ * θ ^ (-(k : ℝ))) *
+                ≤ |K.fn y| * (((k : ℝ) * ((α.factorial : ℝ))⁻¹ * (θ⁻¹ * R) ^ k) *
                     (((k : ℝ))⁻¹ * D)) := by
                     refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
                     refine mul_le_mul ?_ hint_τ_bd (norm_nonneg _) (by positivity)
@@ -706,16 +707,16 @@ private lemma taylor_rem_term_norm_le {n Nstar k : ℕ} (hk1 : 1 ≤ k) {F : Typ
               _ = |K.fn y| * B_α := by
                     dsimp [B_α]
                     calc
-                      |K.fn y| * ((k : ℝ) * (α.factorial : ℝ)⁻¹ * θ ^ (-(k : ℝ)) *
+                      |K.fn y| * ((k : ℝ) * (α.factorial : ℝ)⁻¹ * (θ⁻¹ * R) ^ k *
                           ((k : ℝ)⁻¹ * D))
-                        = |K.fn y| * ((α.factorial : ℝ)⁻¹ * θ ^ (-(k : ℝ)) * D *
+                        = |K.fn y| * ((α.factorial : ℝ)⁻¹ * (θ⁻¹ * R) ^ k * D *
                             ((k : ℝ) * (k : ℝ)⁻¹)) := by ring
-                      _ = |K.fn y| * ((α.factorial : ℝ)⁻¹ * θ ^ (-(k : ℝ)) * D) := by
+                      _ = |K.fn y| * ((α.factorial : ℝ)⁻¹ * (θ⁻¹ * R) ^ k * D) := by
                             rw [mul_inv_cancel₀ hk_ne, mul_one]
           · have h0 : K.fn y = 0 := by
-              by_contra hnz; exact hy (K.support_subset (Function.mem_support.mpr hnz))
+              by_contra hnz; exact hy (hK (Function.mem_support.mpr hnz))
             rw [h0, abs_zero, zero_mul, zero_mul]
-    _ = (∫ y : Euc n, |K.fn y|) * ((α.factorial : ℝ))⁻¹ * θ ^ (-(k : ℝ)) * D := by
+    _ = (∫ y : Euc n, |K.fn y|) * ((α.factorial : ℝ))⁻¹ * (θ⁻¹ * R) ^ k * D := by
           rw [integral_mul_const]; dsimp [B_α]; ring
 
 /-- **Smoothing approximation estimate (`main_short.tex:1163`)**:
@@ -729,6 +730,8 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
       HasBoundedSpatialDerivs n T s (fun x t ↦ w x t - smoothOp K θ w x t) ∧
         spatialNorm n T s (fun x t ↦ w x t - smoothOp K θ w x t) ≤
           C * θ ^ ((s : ℝ) - r - σ) * spatialHolderNorm n T r σ w := by
+  obtain ⟨R, hR, hK⟩ := K.exists_support_radius
+  have hR_pos : 0 < R := zero_lt_one.trans_le hR
   let Ik : ℝ := ∫ y : Euc n, |K.fn y|
   have hIk_ge1 : 1 ≤ Ik := kernel_norm_ge_one K
   have hIk0 : 0 ≤ Ik := zero_le_one.trans hIk_ge1
@@ -738,8 +741,17 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
     Finset.sum_nonneg fun _ _ ↦ by positivity
   let C : ℝ := 2 * Ik * (1 + C_sum) + 1
   have hC_pos : 0 < C := by positivity
-  refine ⟨C, hC_pos, fun T θ hθ F _ _ _ w hw ↦ ?_⟩
+  -- Each Taylor increment has length at most R / θ. Absorb the radius into
+  -- the constant before choosing θ, uniformly over all derivative orders.
+  refine ⟨C * R ^ ((r : ℝ) + σ), by positivity, fun T θ hθ F _ _ _ w hw ↦ ?_⟩
   have hθ_pos : 0 < θ := zero_lt_one.trans_le hθ
+  let δ := θ⁻¹ * R
+  have hδ_pos : 0 < δ := mul_pos (inv_pos.mpr hθ_pos) hR_pos
+  have hshift : ∀ y ∈ Metric.closedBall (0 : Euc n) R, ‖(-θ⁻¹ • y : Euc n)‖ ≤ δ := by
+    intro y hy
+    rw [norm_smul, Real.norm_eq_abs, abs_neg, abs_of_pos (inv_pos.mpr hθ_pos)]
+    exact mul_le_mul_of_nonneg_left (by simpa only [Metric.mem_closedBall, dist_zero_right]
+      using hy) (inv_pos.mpr hθ_pos).le
   have hw_r : HasBoundedSpatialDerivs n T r w := ((hasFiniteSpatialHolder_iff _).mp hw).1
   have hw_s : HasBoundedSpatialDerivs n T s w := hw_r.mono hsr
   have hw0 : HasBoundedSpatialDerivs n T 0 w := hw_r.mono (Nat.zero_le r)
@@ -747,8 +759,9 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
     hasBoundedSpatialDerivs_smoothOp K hθ_pos hw0 s
   have hdiff_s : HasBoundedSpatialDerivs n T s (fun x t ↦ w x t - smoothOp K θ w x t) :=
     hw_s.sub hsm_s
-  refine ⟨hdiff_s, spatialNorm_le (mul_nonneg (mul_nonneg hC_pos.le
-    (Real.rpow_nonneg hθ_pos.le _)) (spatialHolderNorm_nonneg _ _ _ _ _)) fun β hβ x t ht ↦ ?_⟩
+  rw [mul_assoc C]
+  refine ⟨hdiff_s, spatialNorm_le (mul_nonneg (by positivity)
+    (spatialHolderNorm_nonneg _ _ _ _ _)) fun β hβ x t ht ↦ ?_⟩
   have hβ_le : β.degree ≤ s := MultiIndex.mem_degreeLeFinset_iff.mp hβ
   have hw_x := ((hasBoundedSpatialDerivs_iff _).mp hw_r).1 t ht
   have hsm_x := ((hasBoundedSpatialDerivs_iff _).mp hsm_s).1 t ht
@@ -801,11 +814,15 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
       _ = -∫ y : Euc n, K.fn y • (v (x + -θ⁻¹ • y) - v x) := integral_neg _
   rw [hrepr, norm_neg]
   let k : ℕ := r - β.degree
-  have hθ_pow_mono : θ ^ (-((k : ℝ) + σ)) ≤ θ ^ ((s : ℝ) - r - σ) := by
-    refine Real.rpow_le_rpow_of_exponent_le hθ ?_
-    have hk_eq : (k : ℝ) = (r : ℝ) - β.degree := Nat.cast_sub (hβ_le.trans hsr)
-    have hβ_real : (β.degree : ℝ) ≤ s := Nat.cast_le.mpr hβ_le
-    linarith
+  have hδ_pow : δ ^ ((k : ℝ) + σ) ≤ R ^ ((r : ℝ) + σ) * θ ^ ((s : ℝ) - r - σ) := by
+    rw [show δ = R * θ⁻¹ from mul_comm _ _, Real.mul_rpow hR_pos.le (inv_nonneg.mpr hθ_pos.le),
+      ← Real.rpow_neg_eq_inv_rpow]
+    refine mul_le_mul (Real.rpow_le_rpow_of_exponent_le hR ?_)
+      (Real.rpow_le_rpow_of_exponent_le hθ ?_) (by positivity) (by positivity)
+    · exact add_le_add (Nat.cast_le.mpr (Nat.sub_le r β.degree)) le_rfl
+    · have hk_eq : (k : ℝ) = (r : ℝ) - β.degree := Nat.cast_sub (hβ_le.trans hsr)
+      have hβ_real : (β.degree : ℝ) ≤ s := Nat.cast_le.mpr hβ_le
+      linarith
   have hW0 : 0 ≤ spatialHolderNorm n T r σ w := spatialHolderNorm_nonneg _ _ _ _ _
   have hIk_abs : Integrable (fun y : Euc n ↦ |K.fn y|) := by
     simpa only [MultiIndex.partialDerivAlpha_zero] using
@@ -820,43 +837,37 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
       (hint_shift_add.sub (hK_int0.smul_const (v x))).congr
         (ae_of_all _ fun y ↦ by dsimp only; rw [Pi.sub_apply, ← smul_sub])
     have hint_bd :
-        Integrable (fun y : Euc n ↦ |K.fn y| * (2 * spatialHolderNorm n T r σ w * θ ^ (-σ))) :=
+        Integrable (fun y : Euc n ↦ |K.fn y| * (2 * spatialHolderNorm n T r σ w * δ ^ σ)) :=
       hIk_abs.mul_const _
     have hnorm_sub : ‖∫ y : Euc n, K.fn y • (v (x + (-θ⁻¹ • y)) - v x)‖ ≤
-        2 * Ik * θ ^ (-σ) * spatialHolderNorm n T r σ w := by
+        2 * Ik * δ ^ σ * spatialHolderNorm n T r σ w := by
       calc
         ‖∫ y : Euc n, K.fn y • (v (x + (-θ⁻¹ • y)) - v x)‖
           ≤ ∫ y : Euc n, ‖K.fn y • (v (x + (-θ⁻¹ • y)) - v x)‖ :=
               norm_integral_le_integral_norm _
-        _ ≤ ∫ y : Euc n, |K.fn y| * (2 * spatialHolderNorm n T r σ w * θ ^ (-σ)) := by
+        _ ≤ ∫ y : Euc n, |K.fn y| * (2 * spatialHolderNorm n T r σ w * δ ^ σ) := by
               refine integral_mono hint_diff.norm hint_bd fun y ↦ ?_
               rw [norm_smul, Real.norm_eq_abs]
-              by_cases hy : y ∈ Metric.closedBall (0 : Euc n) 1
+              by_cases hy : y ∈ Metric.closedBall (0 : Euc n) R
               · refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-                have hy1 : ‖y‖ ≤ 1 := by
-                  simpa only [Metric.mem_closedBall, dist_zero_right] using hy
-                have hq : ‖(-θ⁻¹ • y : Euc n)‖ ≤ θ⁻¹ := by
-                  rw [norm_smul, Real.norm_eq_abs, abs_neg, abs_of_pos (inv_pos.mpr hθ_pos)]
-                  simpa only [mul_one] using mul_le_mul_of_nonneg_left hy1 (inv_pos.mpr hθ_pos).le
-                have hqr : ‖(-θ⁻¹ • y : Euc n)‖ ^ σ ≤ θ ^ (-σ) := by
-                  rw [Real.rpow_neg hθ_pos.le, ← Real.inv_rpow hθ_pos.le]
-                  exact Real.rpow_le_rpow (norm_nonneg _) hq hσ0
+                have hqr : ‖(-θ⁻¹ • y : Euc n)‖ ^ σ ≤ δ ^ σ :=
+                  Real.rpow_le_rpow (norm_nonneg _) (hshift y hy) hσ0
                 have hpt := norm_partial_sub_le_mul_rpow hw hσ0 hβ_mem_r (x + (-θ⁻¹ • y)) x ht
                 have hdiff_pt : (x + (-θ⁻¹ • y)) - x = -θ⁻¹ • y := by abel
                 rw [hdiff_pt] at hpt
                 exact hpt.trans (mul_le_mul_of_nonneg_left hqr (by positivity))
               · have h0 : K.fn y = 0 := by
-                  by_contra hnz; exact hy (K.support_subset (Function.mem_support.mpr hnz))
+                  by_contra hnz; exact hy (hK (Function.mem_support.mpr hnz))
                 simp [h0]
-        _ = 2 * Ik * θ ^ (-σ) * spatialHolderNorm n T r σ w := by
+        _ = 2 * Ik * δ ^ σ * spatialHolderNorm n T r σ w := by
               rw [integral_mul_const]; dsimp [Ik]; ring
-    have hk0' : θ ^ (-σ) ≤ θ ^ ((s : ℝ) - r - σ) := by
-      simpa only [hk0, Nat.cast_zero, zero_add] using hθ_pow_mono
+    have hk0' : δ ^ σ ≤ R ^ ((r : ℝ) + σ) * θ ^ ((s : ℝ) - r - σ) := by
+      simpa only [hk0, Nat.cast_zero, zero_add] using hδ_pow
     have h2Ik : 2 * Ik ≤ C := by
       have hprod : 0 ≤ 2 * Ik * C_sum := mul_nonneg (by positivity) hCsum0
       dsimp [C]; linarith
     exact hnorm_sub.trans (mul_le_mul_of_nonneg_right
-      (mul_le_mul h2Ik hk0' (Real.rpow_nonneg hθ_pos.le _) hC_pos.le) hW0)
+      (mul_le_mul h2Ik hk0' (by positivity) hC_pos.le) hW0)
   · have htaylor : ∀ y : Euc n,
         v (x + (-θ⁻¹ • y)) - v x =
           (∑ α ∈ (MultiIndex.degreeLeFinset n k).filter (fun α : MultiIndex n ↦ 1 ≤ α.degree),
@@ -907,8 +918,8 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
             (continuous_id.const_smul (-θ⁻¹)))).smul continuous_const
       have hsupp : Function.support (fun y : Euc n ↦
           K.fn y • ((α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) •
-            α.partialDerivAlpha v x) ⊆ Metric.closedBall 0 1 := fun y hy ↦
-        K.support_subset fun h0 ↦ hy (by dsimp; rw [h0, zero_smul])
+            α.partialDerivAlpha v x) ⊆ Metric.closedBall 0 R := fun y hy ↦
+        hK fun h0 ↦ hy (by dsimp; rw [h0, zero_smul])
       exact integrable_of_continuous_support_closedBall ((K.smooth 0).continuous.smul hcont) hsupp
     by_cases hσ_pos : 0 < σ
     · have hr_le_N : r ≤ Nstar := by
@@ -963,15 +974,14 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
               ∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) •
                 (α.partialDerivAlpha v (x + τ • (-θ⁻¹ • y)) -
                   (1 : ℝ) • α.partialDerivAlpha v x)‖ ≤
-            Ik * ((α.factorial : ℝ))⁻¹ * θ ^ (-((k : ℝ) + σ)) *
+            Ik * ((α.factorial : ℝ))⁻¹ * δ ^ ((k : ℝ) + σ) *
               (2 * spatialHolderNorm n T r σ w) := fun α hα ↦ by
         have hα_deg := MultiIndex.mem_degreeEqFinset_iff.mp hα
         have hα_mem := MultiIndex.mem_degreeLeFinset_iff.mpr hα_deg.le
-        have hbd_main := taylor_rem_term_norm_le hk1 K hθ_pos α hα_deg x (hα_cont α hα_mem)
-          (spatialNorm_nonneg _ _ _ _) (fun z ↦ hα_bd α hα_mem z) 1
-          (D := 2 * spatialHolderNorm n T r σ w * θ ^ (-σ)) (by positivity)
+        have hbd_main := taylor_rem_term_norm_le hk1 K hR_pos hK hθ_pos α hα_deg x
+          (hα_cont α hα_mem) (spatialNorm_nonneg _ _ _ _) (fun z ↦ hα_bd α hα_mem z) 1
+          (D := 2 * spatialHolderNorm n T r σ w * δ ^ σ) (by positivity)
           fun y hy τ hτ ↦ by
-            have hy1 : ‖y‖ ≤ 1 := by simpa only [Metric.mem_closedBall, dist_zero_right] using hy
             simp only [one_smul]
             rw [hα_deriv_eq α hα_deg.le _, hα_deriv_eq α hα_deg.le _]
             have hαβ_mem : α + β ∈ MultiIndex.degreeLeFinset n r :=
@@ -979,29 +989,23 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
             have hpt := norm_partial_sub_le_mul_rpow hw hσ0 hαβ_mem (x + τ • (-θ⁻¹ • y)) x ht
             have hdiff_pt : (x + τ • (-θ⁻¹ • y)) - x = τ • (-θ⁻¹ • y) := by abel
             rw [hdiff_pt] at hpt
-            have hstep : ‖τ • (-θ⁻¹ • y)‖ ≤ θ⁻¹ := by
-              rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hτ.1, norm_smul, Real.norm_eq_abs,
-                abs_neg, abs_of_pos (inv_pos.mpr hθ_pos)]
-              calc
-                τ * (θ⁻¹ * ‖y‖) ≤ 1 * (θ⁻¹ * 1) := mul_le_mul hτ.2
-                    (mul_le_mul_of_nonneg_left hy1 (inv_pos.mpr hθ_pos).le) (by positivity)
-                    zero_le_one
-                _ = θ⁻¹ := by ring
-            have hrpow : ‖τ • (-θ⁻¹ • y)‖ ^ σ ≤ θ ^ (-σ) := by
-              rw [Real.rpow_neg hθ_pos.le, ← Real.inv_rpow hθ_pos.le]
-              exact Real.rpow_le_rpow (norm_nonneg _) hstep hσ0
+            have hstep : ‖τ • (-θ⁻¹ • y)‖ ≤ δ := by
+              rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hτ.1]
+              exact (mul_le_of_le_one_left (norm_nonneg _) hτ.2).trans (hshift y hy)
+            have hrpow : ‖τ • (-θ⁻¹ • y)‖ ^ σ ≤ δ ^ σ :=
+              Real.rpow_le_rpow (norm_nonneg _) hstep hσ0
             exact hpt.trans (mul_le_mul_of_nonneg_left hrpow (by positivity))
-        have hpow_add : θ ^ (-(k : ℝ)) * θ ^ (-σ) = θ ^ (-((k : ℝ) + σ)) := by
-          rw [← Real.rpow_add hθ_pos]; congr 1; ring
+        have hpow_add : δ ^ k * δ ^ σ = δ ^ ((k : ℝ) + σ) := by
+          rw [Real.rpow_add hδ_pos, Real.rpow_natCast]
         refine hbd_main.trans_eq ?_
         dsimp [Ik]
         calc
-          (∫ y : Euc n, |K.fn y|) * (α.factorial : ℝ)⁻¹ * θ ^ (-(k : ℝ)) *
-              (2 * spatialHolderNorm n T r σ w * θ ^ (-σ))
+          (∫ y : Euc n, |K.fn y|) * (α.factorial : ℝ)⁻¹ * δ ^ k *
+              (2 * spatialHolderNorm n T r σ w * δ ^ σ)
             = (∫ y : Euc n, |K.fn y|) * (α.factorial : ℝ)⁻¹ *
-                (θ ^ (-(k : ℝ)) * θ ^ (-σ)) * (2 * spatialHolderNorm n T r σ w) := by ring
+                (δ ^ k * δ ^ σ) * (2 * spatialHolderNorm n T r σ w) := by ring
           _ = (∫ y : Euc n, |K.fn y|) * (α.factorial : ℝ)⁻¹ *
-                θ ^ (-((k : ℝ) + σ)) * (2 * spatialHolderNorm n T r σ w) := by rw [hpow_add]
+                δ ^ ((k : ℝ) + σ) * (2 * spatialHolderNorm n T r σ w) := by rw [hpow_add]
       have hC_ge : (∑ α ∈ MultiIndex.degreeEqFinset n k, 2 * Ik * ((α.factorial : ℝ))⁻¹) ≤ C := by
         have hk_mem : k ∈ Finset.range (r + 1) := Finset.mem_range.mpr (by omega)
         have hsub_sum := Finset.single_le_sum (f := fun j : ℕ ↦
@@ -1024,19 +1028,19 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
                     (1 : ℝ) • α.partialDerivAlpha v x)‖ :=
               norm_sum_le _ _
         _ ≤ ∑ α ∈ MultiIndex.degreeEqFinset n k, Ik * ((α.factorial : ℝ))⁻¹ *
-              θ ^ (-((k : ℝ) + σ)) * (2 * spatialHolderNorm n T r σ w) :=
+              δ ^ ((k : ℝ) + σ) * (2 * spatialHolderNorm n T r σ w) :=
               Finset.sum_le_sum fun α hα ↦ hterm_bd α hα
         _ = (∑ α ∈ MultiIndex.degreeEqFinset n k, 2 * Ik * ((α.factorial : ℝ))⁻¹) *
-              θ ^ (-((k : ℝ) + σ)) * spatialHolderNorm n T r σ w := by
+              δ ^ ((k : ℝ) + σ) * spatialHolderNorm n T r σ w := by
               have hfac : ∀ α : MultiIndex n, Ik * ((α.factorial : ℝ))⁻¹ *
-                  θ ^ (-((k : ℝ) + σ)) * (2 * spatialHolderNorm n T r σ w) =
+                  δ ^ ((k : ℝ) + σ) * (2 * spatialHolderNorm n T r σ w) =
                   (2 * Ik * ((α.factorial : ℝ))⁻¹) *
-                    (θ ^ (-((k : ℝ) + σ)) * spatialHolderNorm n T r σ w) := fun _ ↦ by ring
+                    (δ ^ ((k : ℝ) + σ) * spatialHolderNorm n T r σ w) := fun _ ↦ by ring
               simp_rw [hfac, ← Finset.sum_mul]
               ring
-        _ ≤ C * θ ^ ((s : ℝ) - r - σ) * spatialHolderNorm n T r σ w :=
+        _ ≤ C * (R ^ ((r : ℝ) + σ) * θ ^ ((s : ℝ) - r - σ)) * spatialHolderNorm n T r σ w :=
               mul_le_mul_of_nonneg_right
-                (mul_le_mul hC_ge hθ_pow_mono (Real.rpow_nonneg hθ_pos.le _) hC_pos.le) hW0
+                (mul_le_mul hC_ge hδ_pow (by positivity) hC_pos.le) hW0
     · have hσ_eq0 : σ = 0 := le_antisymm (not_lt.mp hσ_pos) hσ0
       subst hσ_eq0
       have hr_le_N1 : r - 1 ≤ Nstar := by
@@ -1155,12 +1159,12 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
               ∫ τ in (0 : ℝ)..1, (1 - τ) ^ (k - 1) •
                 (α.partialDerivAlpha v (x + τ • (-θ⁻¹ • y)) -
                   (0 : ℝ) • α.partialDerivAlpha v x)‖ ≤
-            Ik * ((α.factorial : ℝ))⁻¹ * θ ^ (-(k : ℝ)) * spatialHolderNorm n T r 0 w := by
+            Ik * ((α.factorial : ℝ))⁻¹ * δ ^ k * spatialHolderNorm n T r 0 w := by
         intro α hα
         have hα_deg := MultiIndex.mem_degreeEqFinset_iff.mp hα
         have hα_mem := MultiIndex.mem_degreeLeFinset_iff.mpr hα_deg.le
-        have hbd_main := taylor_rem_term_norm_le hk1 K hθ_pos α hα_deg x (hα_cont α hα_mem)
-          (spatialNorm_nonneg _ _ _ _) (fun z ↦ hα_bd α hα_mem z) 0
+        have hbd_main := taylor_rem_term_norm_le hk1 K hR_pos hK hθ_pos α hα_deg x
+          (hα_cont α hα_mem) (spatialNorm_nonneg _ _ _ _) (fun z ↦ hα_bd α hα_mem z) 0
           (D := spatialNorm n T r w) (spatialNorm_nonneg _ _ _ _) fun y _ τ _ ↦ by
             simp only [zero_smul, sub_zero]
             exact hα_bd α hα_mem _
@@ -1176,8 +1180,8 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
         have h1 : Ik * (∑ α ∈ MultiIndex.degreeEqFinset n k, ((α.factorial : ℝ))⁻¹) ≤
             Ik * C_sum := mul_le_mul_of_nonneg_left hsub_sum hIk0
         dsimp [C]; linarith [hIk_ge1]
-      have hk_pow0 : θ ^ (-(k : ℝ)) ≤ θ ^ ((s : ℝ) - r - 0) := by
-        simpa only [add_zero, sub_zero] using hθ_pow_mono
+      have hk_pow0 : δ ^ k ≤ R ^ ((r : ℝ) + 0) * θ ^ ((s : ℝ) - r - 0) := by
+        simpa only [add_zero, sub_zero, Real.rpow_natCast] using hδ_pow
       calc
         ‖∑ α ∈ MultiIndex.degreeEqFinset n k, ∫ y : Euc n, K.fn y •
             ((k : ℝ) * (α.factorial : ℝ)⁻¹ * MultiIndex.monomial (-θ⁻¹ • y.ofLp) α) •
@@ -1191,14 +1195,14 @@ theorem lemma_6_3_smoothing_approx (n Nstar s r : ℕ) (hsr : s ≤ r)
                     (0 : ℝ) • α.partialDerivAlpha v x)‖ :=
               norm_sum_le _ _
         _ ≤ ∑ α ∈ MultiIndex.degreeEqFinset n k, Ik * ((α.factorial : ℝ))⁻¹ *
-              θ ^ (-(k : ℝ)) * spatialHolderNorm n T r 0 w :=
+              δ ^ k * spatialHolderNorm n T r 0 w :=
               Finset.sum_le_sum fun α hα ↦ hterm_bd2 α hα
         _ = (∑ α ∈ MultiIndex.degreeEqFinset n k, Ik * ((α.factorial : ℝ))⁻¹) *
-              θ ^ (-(k : ℝ)) * spatialHolderNorm n T r 0 w := by
+              δ ^ k * spatialHolderNorm n T r 0 w := by
               rw [← Finset.sum_mul, ← Finset.sum_mul]
-        _ ≤ C * θ ^ ((s : ℝ) - r - 0) * spatialHolderNorm n T r 0 w :=
+        _ ≤ C * (R ^ ((r : ℝ) + 0) * θ ^ ((s : ℝ) - r - 0)) * spatialHolderNorm n T r 0 w :=
               mul_le_mul_of_nonneg_right
-                (mul_le_mul hC_ge2 hk_pow0 (Real.rpow_nonneg hθ_pos.le _) hC_pos.le)
+                (mul_le_mul hC_ge2 hk_pow0 (by positivity) hC_pos.le)
                 (spatialHolderNorm_nonneg _ _ _ _ _)
 
 /-- Zero-order approximation error for a nonnegative mollifier `φ`:
