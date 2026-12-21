@@ -4,9 +4,14 @@ All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhang
 -/
-import NewtonViscousHJ.Spec.Definitions
-import NewtonViscousHJ.Proofs.TorusEnergy
+module
+
+public import NewtonViscousHJ.Spec.Definitions
+public import NewtonViscousHJ.Proofs.TorusEnergy
+
 import NewtonViscousHJ.TimeExtension
+-- Unfold the global periodicity and derivative definitions in the extension proof.
+import all NewtonViscousHJ.Proofs.TorusEnergy
 
 /-!
 # Extending periodic functions in time
@@ -15,6 +20,8 @@ The energy estimate uses functions defined on all real times. Reflecting the tim
 preserves spatial periodicity and regularity, and matches the one-sided derivatives at
 the endpoints of the original interval.
 -/
+
+public section
 
 noncomputable section
 

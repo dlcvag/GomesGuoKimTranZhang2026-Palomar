@@ -4,7 +4,9 @@ All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhang
 -/
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Challenge: Newton's Method and Policy Iterations for Viscous Hamilton--Jacobi Equations
@@ -14,6 +16,8 @@ and `main_revised.tex`. The labels below refer to both manuscripts. This specifi
 imports only Mathlib and shares its definitions with `NewtonViscousHJ.Spec.Definitions`.
 `Solution.lean` supplies the proofs of the six statements below.
 -/
+
+@[expose] public section
 
 noncomputable section
 

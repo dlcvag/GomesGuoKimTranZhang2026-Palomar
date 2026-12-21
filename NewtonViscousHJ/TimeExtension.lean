@@ -3,7 +3,9 @@ Copyright (c) 2026 Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yumi
 All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Extension of functions defined on a finite time interval
@@ -12,6 +14,8 @@ Reflect the values about each endpoint, compressing the exterior time distance
 `s ≥ 0` to `s T / (T + s)`. This maps the exterior back into the slab with
 unit speed at the endpoints, so the two one-sided derivatives agree there.
 -/
+
+@[expose] public section
 
 noncomputable section
 

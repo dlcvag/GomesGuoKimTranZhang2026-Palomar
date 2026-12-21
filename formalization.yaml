@@ -1,16 +1,18 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Newton's Method and Policy Iterations for Viscous Hamilton--Jacobi Equations (main_short.tex)"
+  name: "Newton's Method and Policy Iterations for Viscous Hamilton–Jacobi Equations"
   description: >-
-    Standalone Lean 4 formalization of six main results shared by main_short.tex
-    and main_revised.tex. The challenge covers global geometric and local
-    quadratic convergence of Newton's method, equivalence and convergence of
-    classical policy iteration, local quadratic convergence for fully nonlinear
-    parabolic equations, a small-viscosity Nash--Moser convergence criterion,
-    and an a posteriori PINN energy error bound on the torus. Challenge.lean
-    imports only Mathlib. Solution.lean imports the proofs of these results
-    and the supporting analysis from Sections 2--7.
+    We formalize six results in Lean 4 on Newton's method for viscous
+    Hamilton–Jacobi equations. Under a global bound on the momentum gradient
+    of the Hamiltonian, Newton iterates converge geometrically in the supremum
+    norm. Near a classical solution they converge quadratically in a parabolic
+    Hölder norm. For Hamiltonians with a control representation, classical
+    policy iteration gives the same values and inherits both rates. We also
+    prove local quadratic convergence for fully nonlinear parabolic equations,
+    a Nash–Moser convergence criterion uniform in the viscosity under a
+    scale-dependent residual bound, and an a posteriori energy bound on the
+    torus for inexact Newton corrections from physics-informed neural networks.
   authors:
     - "Diogo A. Gomes"
     - "Xiaoqin Guo"
@@ -22,6 +24,7 @@ project:
   license: "Apache-2.0"
 
 classification:
+  arxiv: ["math.NA", "math.AP"]
   msc2020: ["35F21", "49L25", "65M12", "65N99"]
 
 sources:
@@ -33,23 +36,35 @@ sources:
       - "Hung V. Tran"
       - "Yuming P. Zhang"
     id: "https://arxiv.org/abs/2611.15678"
-    type: "other"
+    type: "paper"
     relationship: "formalizes"
     year: 2026
-    license: "Apache-2.0"
-    author_endorsement: "not-contacted"
-    source_category: "other"
+    license: "CC-BY-NC-ND-4.0"
+    author_endorsement: "participated"
     location: >-
       Theorems 3.1 and 3.2, Corollary 4.2, and Theorems 5.1, 6.1 and 7.4
       in both main_short.tex and main_revised.tex.
     note: >-
-      The proof development uses the authors' original main_short.tex snapshot
-      (SHA-256 f26cf775640e2667ec4b8012f398120a4a38129c5cb3d7ce3bdca5ae1f5327a2),
-      independent of the earlier arxiv:2611.15678v1 formalization. The source
-      manifest separately identifies the two manuscripts used to select the
-      challenge targets. Section 8 (numerical experiments) is out of scope.
+      The identifier and source license refer to the public arXiv preprint.
+      Diogo A. Gomes supplied the short manuscript and supervised the choice
+      of results and preparation of the submission. The theorem numbers refer
+      to the two manuscript versions identified in reference/source-manifest.json,
+      which also records the original short snapshot used for the proofs.
+      Section 8 (numerical experiments) is out of scope.
 
 related_formalizations:
+  - id: "newton-viscous-hj-short"
+    relationship: "adapts"
+    note: >-
+      The 28 modules under NewtonViscousHJ/Proofs/ adapt the Google DeepMind
+      development for the short manuscript. The source manifest records the
+      original paths and SHA-256 hashes. The README describes the changes.
+  - id: "arxiv-2611.15678"
+    relationship: "other"
+    note: >-
+      The earlier Lean development for arXiv:2611.15678v1 shares substantial
+      proof code with newton-viscous-hj-short. This project builds without
+      importing the earlier package.
   - id: "https://github.com/google-deepmind/formal-papers"
     relationship: "builds-on"
     note: >-
@@ -73,9 +88,18 @@ status:
 
 review:
   status: "agent-reviewed"
+  notes: >-
+    Agents compared the six statements with both manuscripts and checked
+    the proofs locally with Lean and Comparator. The README records the
+    verification environment and the limits of these checks.
 
 automation:
   methods:
+    - method: "autonomous"
+      models: ["Gemini 4"]
+      tool_setup: >-
+        The upstream newton-viscous-hj-short package reports autonomous
+        generation of its Lean formalization.
     - method: "agent"
       models: ["Gemini 4"]
       framework: "Antigravity"
@@ -94,7 +118,8 @@ automation:
         exposed the initial time derivative and residual regularity of the iterates,
         and proved the PINN estimate under regularity on the closed time interval.
         Shortened the challenge with transparent abbreviations and verified all
-        six proofs against the earlier expanded statements.
+        six proofs against the earlier expanded statements. Ported the
+        submission to Lean's module system and documented the six results.
     - method: "manual"
       tool_setup: >-
         Diogo A. Gomes provided the revised manuscript main_short.tex and
@@ -104,11 +129,12 @@ automation:
 
 fidelity:
   divergences: >-
-    Challenge.lean imports only Mathlib and defines the parabolic Holder spaces
+    Challenge.lean imports only Mathlib and defines the parabolic Hölder spaces
     IsInitC2Alpha and IsParabolicC2Holder directly on raw functions with the
-    explicit paper norm parabolicC2Norm. NewtonViscousHJ/Bridge.lean proves
-    exact equivalence to TauCeti's CkHolderSpace and ParabolicC2HolderSpace
-    used inside the proofs. Theorem 3.1 takes the global bound on D_p H
+    explicit paper norm parabolicC2Norm. NewtonViscousHJ/Bridge.lean converts
+    initial data to TauCeti's CkHolderSpace and relates the parabolic
+    predicate and norm to the ParabolicC2HolderSpace used in the proofs.
+    Theorem 3.1 takes the global bound on D_p H
     explicitly, so the constant depends only on T and this bound. The proof
     for modified Hamiltonians follows as a special case. Theorems 3.2 and 5.1
     and Corollary 4.2 use parabolicC2Norm and explicitly give

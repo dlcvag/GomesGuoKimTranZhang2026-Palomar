@@ -4,13 +4,28 @@ All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhang
 -/
-import Mathlib
-import NewtonViscousHJ.Spec.Definitions
+module
+
+public import NewtonViscousHJ.Spec.Definitions
+public import NewtonViscousHJ.Proofs.Notation
+
 import NewtonViscousHJ.PeriodicExtension
 import NewtonViscousHJ.Proofs.PolicyIteration
 import NewtonViscousHJ.Proofs.FullyNonlinear
 import NewtonViscousHJ.Proofs.NashMoserConvergence
-import NewtonViscousHJ.Proofs.PINNCertificate
+
+-- The equivalence proofs unfold the internal norms, operators and residuals.
+import all TauCeti.Analysis.Holder.Normed
+import all TauCeti.Analysis.PDE.Parabolic.Holder.Two
+import all TauCeti.Analysis.PDE.Parabolic.SpaceTime.Basic
+import all NewtonViscousHJ.Proofs.BieleckiExistence
+import all NewtonViscousHJ.Proofs.FullyNonlinearSetup
+import all NewtonViscousHJ.Proofs.NewtonSetup
+import all NewtonViscousHJ.Proofs.Notation
+import all NewtonViscousHJ.Proofs.PINNCertificate
+import all NewtonViscousHJ.Proofs.SpatialHolder
+import all NewtonViscousHJ.Proofs.SymmetricMatrix
+import all NewtonViscousHJ.Proofs.TorusEnergy
 
 /-!
 # Bridge Between Pure-Mathlib Specification and Proof Development
@@ -132,6 +147,8 @@ lemma modifiedHam_iff {n : ℕ} (H : Euc n → Euc n → ℝ) :
   · rintro ⟨hA, h1, h2⟩
     exact ⟨(assumpA2_iff H).mpr hA, by simpa only [gradP_fun_eq] using h1,
       by simpa only [hessPP_fun_eq] using h2⟩
+
+public section HolderBridges
 
 /-- Convert a pure-Mathlib `IsInitC2Alpha` datum into `TauCeti.CkHolderSpace`. -/
 def toInitSpace {n : ℕ} {α : ℝ≥0} {g : Euc n → ℝ} (hg : NewtonViscousHJ.IsInitC2Alpha n α g) :
@@ -652,6 +669,8 @@ lemma isParabolicC2Holder_sub {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0} {u
     hasTimeDeriv := fun x t ht ↦ by
       rw [hft x t ht]
       exact (h.hasTimeDeriv x t ht).congr (fun s hs ↦ (heq x s hs).symm) (heq x t ht).symm }
+
+end HolderBridges
 
 lemma isClassicalHJBSol_toXT {n : ℕ} {T : ℝ} {hT : 0 < T} {α : ℝ≥0}
     {H : Euc n → Euc n → ℝ} {g : Euc n → ℝ} (hg : NewtonViscousHJ.IsInitC2Alpha n α g)

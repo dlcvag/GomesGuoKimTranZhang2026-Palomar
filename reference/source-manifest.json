@@ -438,7 +438,7 @@
     "sha256": "f26cf775640e2667ec4b8012f398120a4a38129c5cb3d7ce3bdca5ae1f5327a2",
     "lines": 2652,
     "bytes": 95689,
-    "note": "Exact snapshot of main_short.tex formalized in newton-viscous-hj-short (independent of arXiv:2611.15678v1); raw TeX is not committed."
+    "note": "Original snapshot of main_short.tex formalized in newton-viscous-hj-short. The source files for the two challenge manuscripts are identified separately below. Raw TeX is excluded."
   },
   "challenge_manuscripts": [
     {
@@ -459,56 +459,56 @@
   "submission_files": [
     {
       "path": "Challenge.lean",
-      "sha256": "836f0d0886aead9469bdbd8511e64b5d76e3931acd8ee60fae01f441c6f59214",
-      "lines": 606,
-      "bytes": 33277,
+      "sha256": "b1d41c82c38283c42f1b845d7283773d8043b2b328ca74ad02681eae2d39fe8e",
+      "lines": 610,
+      "bytes": 33318,
       "module": "Challenge",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/Spec/Definitions.lean",
-      "sha256": "cef810abbbcc3791f03344ea5713d4d5f4c1b286999e1aa0adfa5d63e7616a52",
-      "lines": 556,
-      "bytes": 29817,
+      "sha256": "985691f9493f0b244b754ad3af058d717bcdacdbab37597762d313ad5d66b72a",
+      "lines": 560,
+      "bytes": 29858,
       "module": "NewtonViscousHJ.Spec.Definitions",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/TimeExtension.lean",
-      "sha256": "8fd35966a2a0989b04157b8c8f0975616c1053c7dd86a9e169c345ace74dc5ac",
-      "lines": 139,
-      "bytes": 6144,
+      "sha256": "f2618e986916e951f0dd2090dce8159c66ad17e59b59913a3b4cc77e9b05f1c0",
+      "lines": 143,
+      "bytes": 6185,
       "module": "NewtonViscousHJ.TimeExtension",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/PeriodicExtension.lean",
-      "sha256": "675ce8614ea5b69a42b2a1f318ea47995d3d993ef5e07557ef8ac3a908c4c833",
-      "lines": 124,
-      "bytes": 6164,
+      "sha256": "163125886dd568caca3e85e2cbe7e33402c0cfdbc1727bd399fa84feab6abc7b",
+      "lines": 131,
+      "bytes": 6333,
       "module": "NewtonViscousHJ.PeriodicExtension",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/Bridge.lean",
-      "sha256": "0f1fc8e5e798cfd4307335d0b8de36d5a6c70561e9705b8f72a74aa52acd774c",
-      "lines": 1302,
-      "bytes": 73725,
+      "sha256": "29c37f2d2c1d85101b9850b6c659b3c402508cadc291246bc5ea4c3e28130484",
+      "lines": 1321,
+      "bytes": 74396,
       "module": "NewtonViscousHJ.Bridge",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "NewtonViscousHJ/MainTheorems.lean",
-      "sha256": "83455ac4e8b2fc98d2f36ebc01ae91f48f0fb69e2e1a81a7092bac97b13b2c6d",
-      "lines": 813,
-      "bytes": 49206,
+      "sha256": "65287a9f3f55f47ef187b55f57e4f710684903dae3bd09dc168ebce428a0c787",
+      "lines": 817,
+      "bytes": 49279,
       "module": "NewtonViscousHJ.MainTheorems",
       "origin": "authored for Palomar submission"
     },
     {
       "path": "Solution.lean",
-      "sha256": "4135d210bb68f8d76f9285e73c82d24061a40dad50014a700367773bcfe72e14",
-      "lines": 12,
+      "sha256": "60007e900777e24aa298fea3be63d22def843d6ebf348bbffd92f22f0b9cf8ba",
+      "lines": 13,
       "bytes": 562,
       "module": "Solution",
       "origin": "authored for Palomar submission"
@@ -520,7 +520,7 @@
     "proof_modules": 28,
     "proof_lines": 28033,
     "submission_files": 7,
-    "submission_lines": 3552,
+    "submission_lines": 3595,
     "target_theorems": 6
   }
 }

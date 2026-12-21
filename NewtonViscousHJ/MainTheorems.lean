@@ -4,9 +4,12 @@ All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Diogo A. Gomes, Xiaoqin Guo, Yeoneung Kim, Hung V. Tran, Yuming P. Zhang
 -/
-import Mathlib
-import NewtonViscousHJ.Spec.Definitions
-import NewtonViscousHJ.Bridge
+module
+
+public import NewtonViscousHJ.Spec.Definitions
+
+import all NewtonViscousHJ.Bridge
+import all NewtonViscousHJ.Proofs.PolicyIteration
 
 /-!
 # Main Theorems (Proof-Bearing Counterpart of `Challenge.lean`)
@@ -15,6 +18,8 @@ This module proves the six statements in `Challenge.lean` and the supporting res
 from Sections 2--7. The proofs use `NewtonViscousHJ.Bridge` to connect the specification
 to the development in `NewtonViscousHJ.Proofs.*`.
 -/
+
+public section
 
 noncomputable section
 
@@ -569,8 +574,7 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
       have hre : residualExtension K θ H g u R h =
           Papers.newton_viscous_hj_short.residualExtension (toProofKernel K) θ H g u R h :=
         funext fun x ↦ funext fun t ↦ residualExtension_eq K θ H g u R h x t
-      rw [hre, spatialNorm_eq, spatialHolderNorm_eq]
-      exact res.2.2.2.2.2⟩
+      simpa only [hre, spatialNorm_eq, spatialHolderNorm_eq] using res.2.2.2.2.2⟩
   have hcd_uh : ContDiffAt ℝ 2 (fun y ↦ u y t + h y t) x :=
     ((hu.spatial_bd.1 t (Set.Ioc_subset_Icc_self ht)).add
       (hh.classical.spatial_bd.1 t (Set.Ioc_subset_Icc_self ht))).contDiffAt
