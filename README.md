@@ -187,6 +187,31 @@ can certify a correction from a physics-informed neural network (PINN).
   extension preserves the residuals, energy norm and certificate on $[0,T]$.
 - Section 8 (numerical experiments) is out of scope.
 
+## Deformalization
+
+On 22 December 2026 the challenge was checked against the paper, declaration
+by declaration: [Challenge.lean](Challenge.lean) at commit `5c52a33` (SHA-256
+`cd9de37a…`, unchanged since) against the short manuscript `main_short.tex`
+(SHA-256 `279ec5bf…`). The check covers all 84 declarations, six of them
+theorems, with 40 passages of the paper. Three models worked separately
+(Gemini 4 through Antigravity, Claude Opus 5.5, and GPT-6.3 through Codex).
+Each searched the challenge for Lean pitfalls, read every declaration without
+seeing the paper, and compared the readings with the Lean and the Lean with
+the paper.
+
+- The pitfall search raised 10 claims. All describe known behaviour that
+  leaves the six results unaffected, such as the case $T=0$ in Theorem 7.4.
+- All 252 comparisons of the readings with the Lean agree.
+- The comparison with the paper raised 160 claims and none is open: 113
+  describe known differences, and 47 led to corrections of the reading
+  document. The challenge was not changed.
+- Two models conclude that the challenge is faithful to the paper. The third
+  concludes that it is faithful with differences: Theorems 3.1, 3.2 and 5.1
+  take the classical solution and the Newton sequence as given.
+
+The resulting document quotes the manuscript, so it is kept outside this
+repository.
+
 ## Layout
 
 | Path | Contents |
