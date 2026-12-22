@@ -7,9 +7,15 @@ Yeoneung Kim, Hung V. Tran, and Yuming P. Zhang for the Palomar registry.
 ## Challenge scope
 
 [Challenge.lean](Challenge.lean) specifies the **six main results** shared by
-`main_short.tex` and `main_revised.tex`. Both abstracts highlight the five theorems
-and the policy iteration result in Corollary 4.2. The table gives the statement lines
-in each manuscript and the Lean names in the `NewtonViscousHJ` namespace.
+`main_short.tex` and `main_revised.tex`. The Lean declarations are in the
+`NewtonViscousHJ` namespace.
+
+**Theorem 6.1 follows the version submitted for publication.** It is slightly stronger
+than [Theorem 6.1 in arXiv:2611.15678v2](https://arxiv.org/html/2611.15678v2#S6.Thmthm1).
+The preprint allows the threshold and error constant to depend on the individual
+initial guess and its trace. In the submitted version and the Lean proof, the
+same two constants work for all guesses whose mixed derivatives through order
+$m+6$ satisfy a common bound.
 
 | Result | Statement | Short | Revised | Lean target |
 |---|---|---:|---:|---|
@@ -18,7 +24,7 @@ in each manuscript and the Lean names in the `NewtonViscousHJ` namespace.
 | Corollary 4.2 | Policy iteration produces the Newton iterates and inherits both rates | 808–820 | 1111–1125 | `corollary_4_2_policy_convergence` |
 | Theorem 5.1 | Local quadratic convergence for fully nonlinear parabolic equations | 915–936 | 1254–1284 | `theorem_5_1_fully_nonlinear_local_quadratic` |
 | Theorem 6.1 | Small-viscosity Nash–Moser convergence criterion | 1056–1105 | 1488–1541 | `theorem_6_1_nash_moser_criterion` |
-| Theorem 7.4 | A posteriori PINN energy error bound on the torus | 2050–2072 | 2919–2962 | `theorem_7_4_pinn_aposteriori` |
+| Theorem 7.4 | A posteriori PINN energy error bound on the torus | 2071–2093 | 2940–2983 | `theorem_7_4_pinn_aposteriori` |
 
 [comparator.json](comparator.json) selects exactly these six statements. Each has one
 intentional `sorry` in the Mathlib-only challenge. [Solution.lean](Solution.lean) imports
@@ -96,10 +102,11 @@ order $s$ on the slab, including $v$ itself. For each $0\le\mu<1$ one can
 choose $a,\chi\in(1,2)$ depending only on $\mu$. Fix $T>0$, an integer
 $m\ge 1$, and a smooth compactly supported kernel of mass one with vanishing
 moments of orders $1$ through $N_{\ast}\ge m+3$. Assume $H$ is $C^{m+6}$ with
-uniform bounds through that order for bounded momenta. Take an initial guess
-$u^0\in C_b^{m+6}$ in space and time with trace $g$.
-There are constants $\Theta_{\ast}\ge 2$ and $C>0$, independent of $\varepsilon$
-and $\theta_0$, for which the Nash–Moser iteration converges whenever
+uniform bounds through that order for bounded momenta. For each bound $\Lambda\ge 0$
+there are constants $\Theta_{\ast}\ge 2$ and $C>0$ that work for every initial
+guess $u^0\in C_b^{m+6}$ with trace $g$ and
+$\max_{0\le j\le m+6}|\partial_t^j u^0|_{m+6-j}\le\Lambda$.
+The Nash–Moser iteration converges whenever
 
 $$
 0<\varepsilon\le 1,\quad \theta_0\ge\Theta_{\ast},\quad
@@ -117,9 +124,12 @@ $$
 |f_\varepsilon[u^k]|_m\le\theta_k^{-a},\qquad |u^k-u|_{m+1}\le C\theta_k^{1-a}.
 $$
 
-Thus one can check the starting condition from the residual without knowing
-the exact solution. The admissible residual depends on the smoothing scale,
-which in turn is constrained by the viscosity.
+**Remark 4** in both manuscripts illustrates why uniformity matters. For
+$0<\mu<1$ and $0<\varepsilon\le\Theta_{\ast}^{-\mu}$, set
+$\theta_0=\varepsilon^{-1/\mu}$. If the guesses $u^{0,\varepsilon}$ share the
+bound $\Lambda$ and satisfy $|f_\varepsilon[u^{0,\varepsilon}]|_m\le\varepsilon^{a/\mu}$,
+the estimate at $k=0$ gives
+$|u^{0,\varepsilon}-u^\varepsilon|_{m+1}\le C\varepsilon^{(a-1)/\mu}$.
 
 ### Certifying an inexact correction
 
@@ -188,7 +198,7 @@ can certify a correction from a physics-informed neural network (PINN).
 | `NewtonViscousHJ/PeriodicExtension.lean` | Preservation of spatial regularity, periodicity and time derivatives |
 | `NewtonViscousHJ/Bridge.lean` | Proofs connecting the specification to the internal definitions and estimates |
 | `NewtonViscousHJ/MainTheorems.lean` | Proofs of the six targets and 17 supporting results |
-| `NewtonViscousHJ/Proofs/` | Paper proof modules: 28 modules, 28,033 lines |
+| `NewtonViscousHJ/Proofs/` | Paper proof modules: 28 modules, 28,138 lines |
 | `NewtonViscousHJ/PaperLib/` | Vendored transitive `PaperLib` cone: 22 modules, 13,944 lines |
 | `comparator.json` | Six comparisons and permitted standard Lean axioms |
 | `formalization.yaml` | Registry metadata (`v0.4`) |
@@ -214,6 +224,8 @@ without either external package. In addition to rewriting imports, we
 generalized the kernel assumptions and estimates in `SmoothingKernel.lean`
 and `SpatialSmoothing.lean`, exposed iterate and residual regularity in
 `NashMoserConvergence.lean`, and corrected references in six other modules.
+We also revised the four Nash–Moser proof modules to make the constants in
+Theorem 6.1 uniform over bounded families of initial guesses.
 The 22 modules under `NewtonViscousHJ/PaperLib/` come from
 [`formal-papers`](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib)
 with import-only rewrites. The source manifest records the original paths
@@ -228,10 +240,11 @@ review was performed by agents.
 
 ## Building and verification
 
-On 21 December 2026, `lake build` passed with Lean 4.36.0. All 57 Lean sources
-use the module system. A separate Lean module imported `Solution` and checked
-all six results against their types before the conversion. All 23 proofs in
-`MainTheorems.lean` depend only on `propext`, `Classical.choice` and `Quot.sound`.
+On 22 December 2026, `lake build` passed with Lean 4.36.0. All 57 Lean sources
+use the module system. All 23 proofs in `MainTheorems.lean` depend only on
+`propext`, `Classical.choice` and `Quot.sound`. Separate local Lean checks
+recovered all 23 previous statements, including the fixed-guess criterion,
+and derived the estimate in Remark 4 from Theorem 6.1.
 
 Comparator checked the six targets and Lean's default kernel accepted the
 solution. The local macOS run used `--inadvisably-no-sandbox`. Palomar's

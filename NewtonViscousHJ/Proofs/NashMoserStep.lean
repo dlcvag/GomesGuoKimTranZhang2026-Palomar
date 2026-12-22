@@ -1086,13 +1086,14 @@ For `m ≥ 1`, `N ≥ m + 2`, `σ ∈ [0, 1)`, `N + σ ≤ N_* + 1`, `0 < ε ≤
 `\overline Q_T` with `u, R` having jointly continuous bounded spatial derivatives through order
 `N`, any smoothed Newton step satisfies `|h|_{m+1} ≤ C θ |R|_m`, `|h|_1 ≤ C |R|_m`, and the
 one-step residual bound for the continuous extension `residualExtension K θ H g u R h`, with
-`C` independent of `ε`, `θ`, and `|u|_{N, σ}`. -/
+`C` independent of `ε`, `θ`, and `|u|_{N, σ}` and uniform for `|g|_{m+2} ≤ G`. -/
 theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN : m + 2 ≤ N)
     (K : SmoothingKernel n Nstar) {T σ M : ℝ} (hT : 0 < T) (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
     (hNstar : (N : ℝ) + σ ≤ (Nstar : ℝ) + 1) (hM : 0 ≤ M) (H : Euc n → Euc n → ℝ)
-    (hH : HamLocalSmooth n (m + 2) H) (g : Euc n → ℝ)
-    (hg : HasFiniteSpatialHolder n T N σ (fun x _ ↦ g x)) :
-    ∃ C > 0, ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ → ∀ {u R h : Euc n → ℝ → ℝ},
+    (hH : HamLocalSmooth n (m + 2) H) (G : ℝ) (hG : 0 ≤ G) :
+    ∃ C > 0, ∀ (g : Euc n → ℝ), HasFiniteSpatialHolder n T N σ (fun x _ ↦ g x) →
+      spatialNorm n T (m + 2) (fun x _ ↦ g x) ≤ G →
+      ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ → ∀ {u R h : Euc n → ℝ → ℝ},
       IsClassicalParabolicSol n T u →
       spatialNorm n T (m + 1) u ≤ M →
       HasContBoundedSpatialDerivs n T N u →
@@ -1116,15 +1117,10 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
             C * θ ^ ((m : ℝ) + 1 - N - σ) *
               spatialHolderNorm n T N σ (fun y s ↦ u y s - g y) * spatialNorm n T m R +
             C * θ * (spatialNorm n T m R) ^ 2 := by
-  let g_fun : Euc n → ℝ → ℝ := fun x _ ↦ g x
-  have hg_bd : HasBoundedSpatialDerivs n T (m + 2) g_fun := hg.bounded.mono hN
-  have hg_cb : HasContBoundedSpatialDerivs n T (m + 2) g_fun := .of_time_indep hT hg_bd
-  let M_g1 := spatialNorm n T (m + 1) g_fun; let M_g2 := spatialNorm n T (m + 2) g_fun
-  have hMg1_nn : 0 ≤ M_g1 := spatialNorm_nonneg _ _ _ _
-  have hMg2_nn : 0 ≤ M_g2 := spatialNorm_nonneg _ _ _ _
   let intK : ℝ := ∫ y : Euc n, |K.fn y|
   have hintK_nn : 0 ≤ intK := integral_nonneg fun _ ↦ abs_nonneg _
-  let M_uTilde : ℝ := M_g1 + intK * (M + M_g1); have hMuT_nn : 0 ≤ M_uTilde := by positivity
+  let M_uTilde : ℝ := G + intK * (M + G)
+  have hMuT_nn : 0 ≤ M_uTilde := by positivity
   obtain ⟨C_sm2, hC_sm2, hsm2⟩ :=
     lemma_6_2_smoothing n Nstar (m + 1) (m + 2) (Nat.le_succ _) K le_rfl zero_lt_one
   let R₁ : ℝ := (n : ℝ) * max M M_uTilde + 1; have hR₁_nn : 0 ≤ R₁ := by positivity
@@ -1136,7 +1132,7 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
   let M_b1 := C_c1 * ((n : ℝ) * M_H1) * (1 + R₁) ^ 1 * (1 + R₁)
   have hMb1_nn : 0 ≤ M_b1 := by positivity
   let C_b : ℝ := C_cm1 * ((n : ℝ) * M_H1) * (1 + R₁) ^ (m + 1) *
-    (1 + (n : ℝ) * (M_g2 + C_sm2 * (M + M_g1)))
+    (1 + (n : ℝ) * (G + C_sm2 * (M + G)))
   have hCb_nn : 0 ≤ C_b := by positivity
   obtain ⟨C_fm, hC_fm, hsm_f⟩ :=
     lemma_6_2_smoothing n Nstar m (m + 1) (Nat.le_succ m) K le_rfl zero_lt_one
@@ -1163,8 +1159,13 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
   have hCdrift_nn : 0 ≤ C_drift := by positivity
   have hCquad_nn : 0 ≤ C_quad := by positivity
   let C_tot : ℝ := max (max C_h C_h1) (max C_aR (max C_drift C_quad)) + 1
-  refine ⟨C_tot, by positivity, fun {ε θ} hε0 _hε1 hθ1 {u R h} hu hu_low hu_cb hu_high
-      hR_eq hR_cb hR1 hR_high hh ↦ ?_⟩
+  refine ⟨C_tot, by positivity, fun g hg hg2 {ε θ} hε0 _hε1 hθ1 {u R h} hu hu_low hu_cb
+      hu_high hR_eq hR_cb hR1 hR_high hh ↦ ?_⟩
+  let g_fun : Euc n → ℝ → ℝ := fun x _ ↦ g x
+  have hg_bd : HasBoundedSpatialDerivs n T (m + 2) g_fun := hg.bounded.mono hN
+  have hg_cb : HasContBoundedSpatialDerivs n T (m + 2) g_fun := .of_time_indep hT hg_bd
+  have hg1 : spatialNorm n T (m + 1) g_fun ≤ G :=
+    (spatialNorm_mono hg_bd (Nat.le_succ _)).trans hg2
   let uTilde := smoothedIterate K θ g u
   have hu_cb0 := hu_cb.mono (Nat.zero_le N)
   have hug_bd : HasBoundedSpatialDerivs n T (m + 1) (fun y s ↦ u y s - g y) :=
@@ -1179,17 +1180,17 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
   have hS_m1 := lemma_6_2_smoothing_same K (θ := θ) (by linarith) le_rfl zero_lt_one
     ((hasFiniteSpatialHolder_iff _).mpr ⟨hug_bd, fun h0 ↦ absurd rfl h0⟩)
   simp only [spatialHolderNorm_zero_exp] at hS_m1
-  have hug_norm : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + M_g1 :=
+  have hug_norm : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + G :=
     (spatialNorm_sub_le (hu_high.bounded.mono (by omega)) (hg_bd.mono (Nat.le_succ _))).trans
-      (add_le_add hu_low le_rfl)
+      (add_le_add hu_low hg1)
   have huT_low : spatialNorm n T (m + 1) uTilde ≤ M_uTilde :=
     (spatialNorm_add_le (hg_bd.mono (Nat.le_succ _)) hS_m1.1.bounded).trans
-      (add_le_add le_rfl (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_norm hintK_nn)))
+      (add_le_add hg1 (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_norm hintK_nn)))
   have hS_m2 := hsm2 T θ hθ1 (fun y s ↦ u y s - g y) hug_bd
   simp only [spatialHolderNorm_zero_exp, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat] at hS_m2
   rw [show ((m : ℝ) + (2 : ℝ) + 0 - ((m : ℝ) + 1)) = 1 by ring, Real.rpow_one] at hS_m2
-  have huT_m2 : spatialNorm n T (m + 2) uTilde ≤ M_g2 + C_sm2 * θ * (M + M_g1) :=
-    (spatialNorm_add_le hg_bd hS_m2.1.bounded).trans (add_le_add le_rfl
+  have huT_m2 : spatialNorm n T (m + 2) uTilde ≤ G + C_sm2 * θ * (M + G) :=
+    (spatialNorm_add_le hg_bd hS_m2.1.bounded).trans (add_le_add hg2
       (hS_m2.2.trans (mul_le_mul_of_nonneg_left hug_norm (by positivity))))
   have hDu_R1 : ∀ x : Euc n, ∀ t ∈ Set.Icc 0 T, ‖spatialGradVec u x t‖ ≤ R₁ := fun x t ht ↦ by
     have hsp := (norm_le_spatialNorm (hu_high.bounded.mono (by omega : 1 ≤ N)).spatialGradVec x
@@ -1232,11 +1233,11 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
       hM_H1.hamGradP hgvT_bd hDuT_R1
     refine hbc.2.trans ?_
     have h1m : 1 + spatialNorm n T (m + 1) (spatialGradVec uTilde) ≤
-        (1 + (n : ℝ) * (M_g2 + C_sm2 * (M + M_g1))) * θ := by
+        (1 + (n : ℝ) * (G + C_sm2 * (M + G))) * θ := by
       have hgv := spatialNorm_spatialGradVec_le huT_cb.bounded
       have hnm := mul_le_mul_of_nonneg_left huT_m2 (Nat.cast_nonneg n)
-      have hMg2_mul : (n : ℝ) * M_g2 ≤ ((n : ℝ) * M_g2) * θ :=
-        le_mul_of_one_le_right (mul_nonneg (Nat.cast_nonneg n) hMg2_nn) hθ1
+      have hG_mul : (n : ℝ) * G ≤ ((n : ℝ) * G) * θ :=
+        le_mul_of_one_le_right (mul_nonneg (Nat.cast_nonneg n) hG) hθ1
       linarith
     have h0_nn := add_nonneg zero_le_one (spatialNorm_nonneg n T 0 (spatialGradVec uTilde))
     have hm1_nn := add_nonneg zero_le_one (spatialNorm_nonneg n T (m + 1) (spatialGradVec uTilde))

@@ -10,9 +10,10 @@ project:
     Hölder norm. For Hamiltonians with a control representation, classical
     policy iteration gives the same values and inherits both rates. We also
     prove local quadratic convergence for fully nonlinear parabolic equations,
-    a Nash–Moser convergence criterion uniform in the viscosity under a
-    scale-dependent residual bound, and an a posteriori energy bound on the
-    torus for inexact Newton corrections from physics-informed neural networks.
+    a Nash–Moser convergence criterion uniform in the viscosity and over
+    bounded families of initial guesses under a scale-dependent residual bound,
+    and an a posteriori energy bound on the torus for inexact Newton
+    corrections from physics-informed neural networks.
   authors:
     - "Diogo A. Gomes"
     - "Xiaoqin Guo"
@@ -46,6 +47,10 @@ sources:
       in both main_short.tex and main_revised.tex.
     note: >-
       The identifier and source license refer to the public arXiv preprint.
+      Theorem 6.1 follows the version submitted for publication, which is
+      slightly stronger than Theorem 6.1 in arXiv:2611.15678v2. Both supplied
+      manuscripts include the strengthened statement and its consequence
+      for small viscosity in Remark 4.
       Diogo A. Gomes supplied the short manuscript and supervised the choice
       of results and preparation of the submission. The theorem numbers refer
       to the two manuscript versions identified in reference/source-manifest.json,
@@ -120,6 +125,8 @@ automation:
         Shortened the challenge with transparent abbreviations and verified all
         six proofs against the earlier expanded statements. Ported the
         submission to Lean's module system and documented the six results.
+        Strengthened Theorem 6.1 and its proof to use a common threshold
+        and error constant for bounded families of initial guesses.
     - method: "manual"
       tool_setup: >-
         Diogo A. Gomes provided the revised manuscript main_short.tex and
@@ -144,7 +151,11 @@ fidelity:
     on the closed slab with every Newton sequence from the same starting value.
     The global constant depends only on T and a bound for D_p H or b.
     Theorem 6.1 uses the isotropic C_b^{m+6} predicate IsotropicCb with
-    Hamiltonian regularity HamLocalSmooth n (m + 6) H. SmoothingKernel
+    Hamiltonian regularity HamLocalSmooth n (m + 6) H. The v2 preprint
+    allows the threshold and error constant to depend on the initial guess
+    and its trace. Both manuscripts and Lean choose them before the guess
+    and trace, given a common nonnegative bound on the mixed derivatives
+    through order m+6, including order zero. SmoothingKernel
     requires smoothness, compact support, unit mass and the vanishing
     moments in (6.4). The support radius may depend on the kernel.
     Each iterate has a right time derivative at zero. Its residual has

@@ -559,16 +559,19 @@ theorem theorem_5_1_fully_nonlinear_local_quadratic
           e k ≤ C_star⁻¹ * (C_star * e 0) ^ (2 ^ k) := by
   sorry
 
-/-- **Theorem 6.1** (`thm:criterion-new`). The small-viscosity Nash--Moser criterion gives
-residual decay and convergence with constants independent of the viscosity. -/
+/-- **Theorem 6.1** (`thm:criterion-new`) follows the version submitted for publication.
+It slightly strengthens the statement in arXiv:2611.15678v2. Given a common bound `Λ` on
+mixed derivatives through order `m + 6`, the Nash--Moser threshold and error constant
+are uniform over all admissible initial guesses, their traces and viscosities. -/
 theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
     ∃ a χ : ℝ, 1 < a ∧ a < 2 ∧ 1 < χ ∧ χ < 2 ∧
       ∀ (n m Nstar : ℕ), 1 ≤ m → m + 3 ≤ Nstar →
         ∀ (K : SmoothingKernel n Nstar) {T : ℝ}, 0 < T →
-          ∀ (H : Hamiltonian n), HamLocalSmooth n (m + 6) H →
-            ∀ (g : Euc n → ℝ) (u0 : ValueFn n),
-              IsotropicCb n T (m + 6) u0 → HasInitialTrace g u0 →
-        ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+        ∀ (H : Hamiltonian n), HamLocalSmooth n (m + 6) H →
+        ∀ Λ : ℝ, 0 ≤ Λ → ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+          ∀ (g : Euc n → ℝ) (u0 : ValueFn n),
+            IsotropicCb n T (m + 6) u0 → HasInitialTrace g u0 →
+            (∀ j ≤ m + 6, spatialNorm n T (m + 6 - j) (iterTimeDeriv T j u0) ≤ Λ) →
           ∀ {ε θ₀ : ℝ}, 0 < ε → ε ≤ 1 → Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
             spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-a) →
             let steps (w : ℕ → ValueFn n) : Prop :=

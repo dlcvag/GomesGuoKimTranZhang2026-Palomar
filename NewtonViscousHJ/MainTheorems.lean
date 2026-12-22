@@ -516,13 +516,15 @@ theorem lemma_6_7_residual_identity {n Nstar : ℕ} {T ε θ : ℝ} (hT : 0 < T)
   rfl
 
 /-- **Proposition 6.8** (`\ref{prop:onestep-new}`, `main_short.tex:1436-1469`): sharp one-step
-Nash--Moser estimate with explicit continuous extension `residualExtension`. -/
+Nash--Moser estimate with explicit continuous extension `residualExtension` and a
+common constant for traces with spatial norm of order `m + 2` at most `G`. -/
 theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN : m + 2 ≤ N)
     (K : SmoothingKernel n Nstar) {T σ M : ℝ} (hT : 0 < T) (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
     (hNstar : (N : ℝ) + σ ≤ (Nstar : ℝ) + 1) (hM : 0 ≤ M) (H : Euc n → Euc n → ℝ)
-    (hH : HamLocalSmooth n (m + 2) H) (g : Euc n → ℝ)
-    (hg : HasFiniteSpatialHolder n T N σ (fun x _ ↦ g x)) :
-    ∃ C > 0, ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ → ∀ {u R h : Euc n → ℝ → ℝ},
+    (hH : HamLocalSmooth n (m + 2) H) (G : ℝ) (hG : 0 ≤ G) :
+    ∃ C > 0, ∀ (g : Euc n → ℝ), HasFiniteSpatialHolder n T N σ (fun x _ ↦ g x) →
+      spatialNorm n T (m + 2) (fun x _ ↦ g x) ≤ G →
+      ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ → ∀ {u R h : Euc n → ℝ → ℝ},
       IsClassicalParabolicSol n T u →
       spatialNorm n T (m + 1) u ≤ M →
       HasContBoundedSpatialDerivs n T N u →
@@ -548,14 +550,16 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
             C * θ * (spatialNorm n T m R) ^ 2 := by
   obtain ⟨C, hC, hmain⟩ :=
     Papers.newton_viscous_hj_short.proposition_6_8_onestep_estimate n m N Nstar hm hN
-      (toProofKernel K) hT hσ0 hσ1 hNstar hM H ((hamLocalSmooth_iff n (m + 2) H).mp hH) g
-      ((hasFiniteSpatialHolder_iff n T N σ _).mp hg)
-  refine ⟨C, hC, fun {ε θ} hε hε1 hθ {u R h} hu huM hu_cb hu_h hR_eq hR_cb hR1 hR_h hh ↦ ?_⟩
+      (toProofKernel K) hT hσ0 hσ1 hNstar hM H ((hamLocalSmooth_iff n (m + 2) H).mp hH)
+      G hG
+  refine ⟨C, hC, fun g hg hgG {ε θ} hε hε1 hθ {u R h} hu huM hu_cb hu_h
+    hR_eq hR_cb hR1 hR_h hh ↦ ?_⟩
   have hR_eq' : ∀ x : Euc n, ∀ t ∈ Ioc (0 : ℝ) T,
       R x t = Papers.newton_viscous_hj_short.viscousResidual T ε H u x t := fun x t ht ↦ by
     rw [hR_eq x t ht, viscousResidual_eq_of_contDiffAt (hu.spatial_bd.1 t
       (Set.Ioc_subset_Icc_self ht)).contDiffAt]
-  have res := hmain hε hε1 hθ
+  have res := hmain g ((hasFiniteSpatialHolder_iff n T N σ _).mp hg)
+    (by simpa only [spatialNorm_eq] using hgG) hε hε1 hθ
     ((isClassicalParabolicSol_iff n T u).mp hu)
     (by simpa only [spatialNorm_eq] using huM)
     ((hasContBoundedSpatialDerivs_iff n T N u).mp hu_cb)
@@ -581,16 +585,18 @@ theorem proposition_6_8_onestep_estimate (n m N Nstar : ℕ) (hm : 1 ≤ m) (hN 
   rw [residualExtension_eq, viscousResidual_eq_of_contDiffAt hcd_uh]
   exact res.2.2.2.1 x t ht
 
-/-- **Theorem 6.1** (`thm:criterion-new`). The small-viscosity Nash--Moser criterion gives
-residual decay and convergence with constants independent of the viscosity. -/
+/-- **Theorem 6.1** (`thm:criterion-new`). The Nash--Moser threshold and convergence bound
+are uniform in the viscosity and over all initial guesses with mixed derivatives through
+order `m + 6` bounded by `Λ`, including their traces. -/
 theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
     ∃ a χ : ℝ, 1 < a ∧ a < 2 ∧ 1 < χ ∧ χ < 2 ∧
       ∀ (n m Nstar : ℕ), 1 ≤ m → m + 3 ≤ Nstar →
         ∀ (K : SmoothingKernel n Nstar) {T : ℝ}, 0 < T →
-          ∀ (H : Hamiltonian n), HamLocalSmooth n (m + 6) H →
-            ∀ (g : Euc n → ℝ) (u0 : ValueFn n),
-              IsotropicCb n T (m + 6) u0 → HasInitialTrace g u0 →
-        ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+        ∀ (H : Hamiltonian n), HamLocalSmooth n (m + 6) H →
+        ∀ Λ : ℝ, 0 ≤ Λ → ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+          ∀ (g : Euc n → ℝ) (u0 : ValueFn n),
+            IsotropicCb n T (m + 6) u0 → HasInitialTrace g u0 →
+            (∀ j ≤ m + 6, spatialNorm n T (m + 6 - j) (iterTimeDeriv T j u0) ≤ Λ) →
           ∀ {ε θ₀ : ℝ}, 0 < ε → ε ≤ 1 → Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
             spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-a) →
             let steps (w : ℕ → ValueFn n) : Prop :=
@@ -618,12 +624,11 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
   dsimp only [Pi.sub_def, Pi.neg_def]
   obtain ⟨a, χ, ha1, ha2, hχ1, hχ2, hmain⟩ :=
     Papers.newton_viscous_hj_short.theorem_6_1_nash_moser_criterion hμ0 hμ1
-  refine ⟨a, χ, ha1, ha2, hχ1, hχ2, fun n m Nstar hm hNstar K {T} hT H hH g u0 hiso hinit ↦ ?_⟩
+  refine ⟨a, χ, ha1, ha2, hχ1, hχ2, fun n m Nstar hm hNstar K {T} hT H hH Λ hΛ ↦ ?_⟩
   obtain ⟨Θ_star, C, hΘ, hC, hrun⟩ :=
     hmain n m Nstar hm hNstar (toProofKernel K) hT H
-      ((hamLocalSmooth_iff n (m + 6) H).mp hH) g u0
-      ((isotropicCb_iff n T (m + 6) u0).mp hiso) hinit
-  refine ⟨Θ_star, C, hΘ, hC, fun {ε θ₀} hε hε1 hΘ_le hboot hR0 ↦ ?_⟩
+      ((hamLocalSmooth_iff n (m + 6) H).mp hH) Λ hΛ
+  refine ⟨Θ_star, C, hΘ, hC, fun g u0 hiso hinit hb {ε θ₀} hε hε1 hΘ_le hboot hR0 ↦ ?_⟩
   have hres_u0 : ∀ x : Euc n, ∀ t ∈ Set.Icc (0 : ℝ) T,
       viscousResidual T ε H u0 x t =
         Papers.newton_viscous_hj_short.viscousResidual T ε H u0 x t := fun x t ht ↦ by
@@ -637,7 +642,9 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
       ← spatialNorm_eq]
     exact hR0
   obtain ⟨uSeq, u, h0, hreg, hstep, huniq, hres, hu_cl, hu_cb, hu_g, hpde, hrate⟩ :=
-    hrun hε hε1 hΘ_le hboot hR0'
+    hrun g u0 ((isotropicCb_iff n T (m + 6) u0).mp hiso) hinit
+      (fun j hj ↦ by simpa only [spatialNorm_eq, iterTimeDeriv_eq] using hb j hj)
+      hε hε1 hΘ_le hboot hR0'
   have hres_eq_k : ∀ k : ℕ, ∀ x : Euc n, ∀ t ∈ Set.Icc (0 : ℝ) T,
       viscousResidual T ε H (uSeq k) x t =
         Papers.newton_viscous_hj_short.viscousResidual T ε H (uSeq k) x t := fun k x t ht ↦

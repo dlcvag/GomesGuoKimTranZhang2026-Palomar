@@ -276,26 +276,27 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserBootstrap.lean",
       "source_sha256": "5c1b7cc981277ec0881e288f9b8db31bdb813df882762b5f2074341fc7df9fc7",
-      "sha256": "6e1714040255bbddeb50fe0950375f8b1754dfc8401ce661da2c413e3a903ea5",
-      "lines": 1150
+      "sha256": "ce2baec3c242ba69431dface48903da1c7d564befddf007ebd06f4154f9d1bbe",
+      "lines": 1214,
+      "adaptation": "Bounded the initial residual, drift and corrections uniformly using bounds on the initial guess and its trace."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserConvergence",
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserConvergence.lean",
       "source_sha256": "ecd88ee0f2a6adcfecc8c9408f5eb2fde1902a0c3f4fa7dfc29301cd0a3a9ef2",
-      "sha256": "9d039bd6b0eccf9efa1df88409ba11e86f93e75f8ae15a8162e63fa19723b76b",
-      "lines": 995,
-      "adaptation": "Exposed the initial time derivative and bounded continuous spatial derivatives of the residuals in Theorem 6.1."
+      "sha256": "034691b6b257755f4b6801c0289cd87f280873f960e8a9c61e09f88d4a49ec25",
+      "lines": 1010,
+      "adaptation": "Exposed the initial time derivative and bounded continuous spatial derivatives of the residuals in Theorem 6.1. Made the constants in Theorem 6.1 uniform over bounded families of initial guesses and traces."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserInduction",
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserInduction.lean",
       "source_sha256": "cf0917479e3cced6d854119788e5f005fd56b24cf29565d57b00d0edad43910e",
-      "sha256": "4d3662b16d396bb6586a2caae7dab249eb4d525d35ecdc83db9048528122858d",
-      "lines": 1082,
-      "adaptation": "Corrected manuscript references in comments using shared equation labels."
+      "sha256": "04c632fa52a9090d24e9c9ca6e9fef9b41092baa610fb06dc3bb03732ba76226",
+      "lines": 1107,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels. Chose the induction constants before the initial trace and guess."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NashMoserIntegrals",
@@ -319,9 +320,9 @@
       "source_repo": "formal-papers-2026/other/newton-viscous-hj-short",
       "source_path": "Papers/newton_viscous_hj_short/NashMoserStep.lean",
       "source_sha256": "4e42f0f8f947fca6ff3bdb7ed4df3974ffeb4950d47fcd4588e330672e7aea46",
-      "sha256": "2d274ebb15f4efacc13ecc780dabb0c1ff71f4ddca1294ed6e4d804d241c06ff",
-      "lines": 1495,
-      "adaptation": "Corrected manuscript references in comments using shared equation labels."
+      "sha256": "e86245492442f8b02a9372cae074a57bbd1219c7934c5300452939a5a7977950",
+      "lines": 1496,
+      "adaptation": "Corrected manuscript references in comments using shared equation labels. Made the one-step estimate in Proposition 6.8 uniform for traces with a common spatial norm bound."
     },
     {
       "module": "NewtonViscousHJ.Proofs.NewtonSetup",
@@ -444,24 +445,24 @@
     {
       "filename": "main_short.tex",
       "included_in_repo": false,
-      "sha256": "5a45ad8ac201c8740d9f070c11571f83613db5eb01d35b8bc436ad6e18cd6ad7",
-      "lines": 2658,
-      "bytes": 96148
+      "sha256": "279ec5bf8a52929cd5ad5840b2142662ff1d678abb0d8767926054ae83e172ee",
+      "lines": 2678,
+      "bytes": 97182
     },
     {
       "filename": "main_revised.tex",
       "included_in_repo": false,
-      "sha256": "013b813111e7037898a3ce5da4bbca61febf25170e21ba1ba1fd4e463aafe8a9",
-      "lines": 3860,
-      "bytes": 139608
+      "sha256": "23798a70b7407e61ba77fc2bb6a7714b605ba8421e8b014c2a7d08ea07782e04",
+      "lines": 3881,
+      "bytes": 140643
     }
   ],
   "submission_files": [
     {
       "path": "Challenge.lean",
-      "sha256": "b1d41c82c38283c42f1b845d7283773d8043b2b328ca74ad02681eae2d39fe8e",
-      "lines": 610,
-      "bytes": 33318,
+      "sha256": "cd9de37ab70a8f0ee97e572db4c962b923aed756e0cd5bd70ab8324402fa993e",
+      "lines": 613,
+      "bytes": 33609,
       "module": "Challenge",
       "origin": "authored for Palomar submission"
     },
@@ -499,9 +500,9 @@
     },
     {
       "path": "NewtonViscousHJ/MainTheorems.lean",
-      "sha256": "65287a9f3f55f47ef187b55f57e4f710684903dae3bd09dc168ebce428a0c787",
-      "lines": 817,
-      "bytes": 49279,
+      "sha256": "f3d33313842007e8faeb1ffb9d437f1bb4541869905e480b8da81ca929e4e1e7",
+      "lines": 824,
+      "bytes": 49794,
       "module": "NewtonViscousHJ.MainTheorems",
       "origin": "authored for Palomar submission"
     },
@@ -518,9 +519,9 @@
     "paperlib_modules": 22,
     "paperlib_lines": 13944,
     "proof_modules": 28,
-    "proof_lines": 28033,
+    "proof_lines": 28138,
     "submission_files": 7,
-    "submission_lines": 3595,
+    "submission_lines": 3605,
     "target_theorems": 6
   }
 }

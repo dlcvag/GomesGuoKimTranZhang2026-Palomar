@@ -219,42 +219,103 @@ theorem InitGuessSmooth.g_holder {n m : ℕ} {T σ : ℝ} (hT : 0 < T) (hσ0 : 0
   HasFiniteSpatialHolder.of_bounded_succ
     ((hu0.g_cb hT).bounded.mono (by omega : m + 5 ≤ m + 6)) hσ0 hσ1.le
 
-/-- `ε`-uniform initial residual regularity and `C^{m+3, σ}` bound (`main_short.tex:1554-1565`). -/
-theorem InitGuessSmooth.R0_reg_and_uniform_bound {n m : ℕ} {T σ : ℝ} (_hT : 0 < T) (hσ0 : 0 ≤ σ)
-    (hσ1 : σ < 1) {H : Euc n → Euc n → ℝ} (hH : HamLocalSmooth n (m + 6) H) {g : Euc n → ℝ}
-    {u0 : Euc n → ℝ → ℝ} (hu0 : InitGuessSmooth n m T g u0) :
-    ∃ M_R0 : ℝ, 0 ≤ M_R0 ∧ ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
+/-- Restriction to time zero preserves the spatial derivative bound. -/
+theorem InitGuessSmooth.trace_norm_le {n m : ℕ} {T : ℝ} (hT : 0 < T)
+    {g : Euc n → ℝ} {u0 : Euc n → ℝ → ℝ} (hu0 : InitGuessSmooth n m T g u0) :
+    spatialNorm n T (m + 6) (fun x _ ↦ g x) ≤ spatialNorm n T (m + 6) u0 := by
+  refine spatialNorm_le (spatialNorm_nonneg _ _ _ _) fun α hα x _ _ ↦ ?_
+  rw [spatialPartial_def, show (fun y ↦ g y) = fun y ↦ u0 y 0 from
+    funext fun y ↦ (hu0.init_eq y).symm, ← spatialPartial_def]
+  exact norm_spatialPartial_le hu0.spatial_cb.bounded hα x ⟨le_rfl, hT.le⟩
+
+private lemma spatialNorm_single_le {n s : ℕ} {T : ℝ} {w : Euc n → ℝ → ℝ}
+    (hw : HasBoundedSpatialDerivs n T (s + 1) w) (i : Fin n) :
+    spatialNorm n T s (spatialPartial (Pi.single i 1) w) ≤ spatialNorm n T (s + 1) w := by
+  refine spatialNorm_le (spatialNorm_nonneg _ _ _ _) fun α hα x t ht ↦ ?_
+  have hdeg := MultiIndex.mem_degreeLeFinset_iff.mp hα
+  have hmem : α + Pi.single i 1 ∈ MultiIndex.degreeLeFinset n (s + 1) :=
+    MultiIndex.mem_degreeLeFinset_iff.mpr (by rw [degree_add_eq, degree_single_one]; omega)
+  have h := norm_spatialPartial_le hw hmem x ht
+  rw [spatialPartial_def, MultiIndex.partialDerivAlpha_add_single_inner α i
+    ((bd_contDiff_ns hw ht).of_le (by exact_mod_cast Nat.add_le_add_right hdeg 1)).contDiffAt] at h
+  rw [spatialPartial_def, show (fun y ↦ spatialPartial (Pi.single i 1) w y t) =
+    PaperLib.Analysis.PDE.partialDeriv i (fun z ↦ w z t) from
+      funext fun y ↦ spatialPartial_single_one i w y t]
+  exact h
+
+private lemma spatialNorm_laplacian_le {n s : ℕ} {T : ℝ} {w : Euc n → ℝ → ℝ}
+    (hw : HasContBoundedSpatialDerivs n T (s + 2) w) :
+    spatialNorm n T s (fun x t ↦ Laplacian.laplacian (fun y ↦ w y t) x) ≤
+      (n : ℝ) * spatialNorm n T (s + 2) w := by
+  let d := fun i : Fin n ↦ spatialPartial (Pi.single i 1) (spatialPartial (Pi.single i 1) w)
+  have heq : ∀ x : Euc n, ∀ t ∈ Icc 0 T,
+      Laplacian.laplacian (fun y ↦ w y t) x = ∑ i : Fin n, d i x t := by
+    intro x t ht
+    rw [laplacian_eq_sum_partialDeriv
+      ((bd_contDiff_ns hw.bounded ht).of_le (by norm_cast; omega)) x]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    let e : MultiIndex n := Pi.single i 1
+    have hsum : e + Pi.single i 1 = Pi.single i 2 := by
+      ext j; dsimp only [e]; by_cases hji : j = i <;> simp [hji]
+    have hcd : ContDiffAt ℝ ((e.degree + 1 : ℕ) : WithTop ℕ∞) (fun y ↦ w y t) x := by
+      rw [show e.degree = 1 from degree_single_one i]
+      exact ((bd_contDiff_ns hw.bounded ht).of_le (by norm_cast; omega)).contDiffAt
+    dsimp only [d]
+    rw [spatialPartial_def, ← hsum, MultiIndex.partialDerivAlpha_add_single_inner e i hcd,
+      spatialPartial_def, show (fun y ↦ spatialPartial (Pi.single i 1) w y t) =
+        PaperLib.Analysis.PDE.partialDeriv i (fun z ↦ w z t) from
+        funext fun y ↦ spatialPartial_single_one i w y t]
+  rw [spatialNorm_congr heq]
+  refine (spatialNorm_finset_sum_le univ d
+    (fun i _ ↦ ((hw.partial_single i).partial_single i).bounded)).2.trans ?_
+  calc
+    _ ≤ ∑ _i : Fin n, spatialNorm n T (s + 2) w := Finset.sum_le_sum fun i _ ↦
+      (spatialNorm_single_le (hw.partial_single i).bounded i).trans
+        (spatialNorm_single_le hw.bounded i)
+    _ = _ := by simp
+
+/-- The high residual bound is uniform over bounded families of guesses and viscosities. -/
+theorem InitGuessSmooth.R0_reg_and_uniform_bound {n m : ℕ} {T σ : ℝ} (hσ0 : 0 ≤ σ)
+    (hσ1 : σ < 1) {H : Euc n → Euc n → ℝ} (hH : HamLocalSmooth n (m + 6) H)
+    {L : ℝ} (hL : 0 ≤ L) :
+    ∃ M_R0 : ℝ, 0 ≤ M_R0 ∧ ∀ {g : Euc n → ℝ} {u0 : Euc n → ℝ → ℝ},
+      InitGuessSmooth n m T g u0 → spatialNorm n T (m + 6) u0 ≤ L →
+      spatialNorm n T (m + 4) (timeDeriv T u0) ≤ L → ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 →
       HasContBoundedSpatialDerivs n T (m + 4) (viscousResidual T ε H u0) ∧
         HasFiniteSpatialHolder n T (m + 3) σ (viscousResidual T ε H u0) ∧
         spatialHolderNorm n T (m + 3) σ (viscousResidual T ε H u0) ≤ M_R0 := by
-  let R0 : ℝ := (n : ℝ) * spatialNorm n T 1 u0 + 1
-  have hR0_nn : 0 ≤ R0 :=
-    add_nonneg (mul_nonneg (Nat.cast_nonneg n) (spatialNorm_nonneg _ _ _ _)) zero_le_one
+  let R0 : ℝ := (n : ℝ) * L
+  have hR0_nn : 0 ≤ R0 := mul_nonneg (Nat.cast_nonneg n) hL
   obtain ⟨M_H0, hM_H0⟩ := hH R0 hR0_nn
+  have hMH := ((hasBoundedJointDerivsOnBall_iff n n (m + 6) R0 M_H0 H).mp hM_H0).1
+  obtain ⟨C, hC, hcomp⟩ := spatialNorm_comp_le n n (m + 4)
+  let B := C * M_H0 * (1 + R0) ^ (m + 4) * (1 + R0)
+  let K_R0 := L + B + R0
+  have hK_nn : 0 ≤ K_R0 := by unfold K_R0 B; positivity
+  let M_R0 := (1 + (n : ℝ)) * K_R0
+  refine ⟨M_R0, mul_nonneg (add_nonneg zero_le_one (Nat.cast_nonneg n)) hK_nn,
+    fun {g u0} hu0 hu ht0 {ε} hε0 hε1 ↦ ?_⟩
   have hDu0_cb : HasContBoundedSpatialDerivs n T (m + 4) (spatialGradVec u0) :=
     (hu0.spatial_cb.spatialGradVec).mono (Nat.le_succ _)
+  have hDu : spatialNorm n T (m + 4) (spatialGradVec u0) ≤ R0 :=
+    (spatialNorm_spatialGradVec_le (hu0.spatial_cb.bounded.mono (Nat.le_succ _))).trans
+      (mul_le_mul_of_nonneg_left
+        ((spatialNorm_mono hu0.spatial_cb.bounded (Nat.le_succ _)).trans hu) (Nat.cast_nonneg n))
+  have hDu0 := (spatialNorm_mono hDu0_cb.bounded (Nat.zero_le _)).trans hDu
   have hDu0_ball : ∀ x : Euc n, ∀ t ∈ Set.Icc 0 T, ‖spatialGradVec u0 x t‖ ≤ R0 :=
-    fun x t ht ↦ by
-      have h1 := (norm_le_spatialNorm
-        ((hu0.spatial_cb.bounded.mono (by omega : 1 ≤ m + 6)).spatialGradVec) x ht).trans
-        (spatialNorm_spatialGradVec_le (hu0.spatial_cb.bounded.mono (by omega : 1 ≤ m + 6)))
-      dsimp only [R0]
-      linarith
+    fun x t ht ↦ (norm_le_spatialNorm (hDu0_cb.bounded.mono (Nat.zero_le _)) x ht).trans hDu0
+  have hcomp_bd : spatialNorm n T (m + 4) (fun x t ↦ H x (spatialGradVec u0 x t)) ≤ B := by
+    refine (hcomp T R0 M_H0 H _ (hM_H0.mono (by omega)) hDu0_cb.bounded hDu0_ball).2.trans ?_
+    unfold B
+    have := spatialNorm_nonneg n T 0 (spatialGradVec u0)
+    have := spatialNorm_nonneg n T (m + 4) (spatialGradVec u0)
+    gcongr
   have hH_cb : HasContBoundedSpatialDerivs n T (m + 4) (fun x t ↦ H x (spatialGradVec u0 x t)) :=
     HasContBoundedSpatialDerivs.comp_joint (m + 4) (hM_H0.mono (by omega : m + 4 ≤ m + 6))
       hDu0_cb hDu0_ball
   have hΔ_cb : HasContBoundedSpatialDerivs n T (m + 4)
       (fun x t ↦ Laplacian.laplacian (fun y ↦ u0 y t) x) :=
     hu0.spatial_cb.laplacian
-  let K_R0 : ℝ := spatialNorm n T (m + 4) (timeDeriv T u0) +
-    spatialNorm n T (m + 4) (fun x t ↦ H x (spatialGradVec u0 x t)) +
-    spatialNorm n T (m + 4) (fun x t ↦ Laplacian.laplacian (fun y ↦ u0 y t) x)
-  have hK_nn : 0 ≤ K_R0 :=
-    add_nonneg (add_nonneg (spatialNorm_nonneg _ _ _ _) (spatialNorm_nonneg _ _ _ _))
-      (spatialNorm_nonneg _ _ _ _)
-  let M_R0 : ℝ := (1 + (n : ℝ)) * K_R0
-  refine ⟨M_R0, mul_nonneg (add_nonneg zero_le_one (Nat.cast_nonneg n)) hK_nn,
-    fun {ε} hε0 hε1 ↦ ?_⟩
   have hR0_cb : HasContBoundedSpatialDerivs n T (m + 4) (viscousResidual T ε H u0) :=
     ((hu0.timeDeriv_cb.add hH_cb).sub (hΔ_cb.const_smul ε)).congr fun x t _ ↦ by
       simp [viscousResidual]
@@ -267,7 +328,9 @@ theorem InitGuessSmooth.R0_reg_and_uniform_bound {n m : ℕ} {T σ : ℝ} (_hT :
   have hR0_m4 : spatialNorm n T (m + 4) (viscousResidual T ε H u0) ≤ K_R0 := by
     refine (spatialNorm_sub_le (hu0.timeDeriv_cb.bounded.add hH_cb.bounded)
       (hΔ_cb.bounded.const_smul ε)).trans ?_
-    exact add_le_add (spatialNorm_add_le hu0.timeDeriv_cb.bounded hH_cb.bounded) hR0_smul
+    exact add_le_add ((spatialNorm_add_le hu0.timeDeriv_cb.bounded hH_cb.bounded).trans
+      (add_le_add ht0 hcomp_bd)) (hR0_smul.trans ((spatialNorm_laplacian_le hu0.spatial_cb).trans
+        (mul_le_mul_of_nonneg_left hu (Nat.cast_nonneg n))))
   have hR0_hol := HasFiniteSpatialHolder.of_bounded_succ hR0_cb.bounded hσ0 hσ1.le
   have hR0_hn : spatialHolderNorm n T (m + 3) σ (viscousResidual T ε H u0) ≤ M_R0 :=
     (spatialHolderNorm_le_of_bounded_succ hR0_cb.bounded hσ0 hσ1.le).trans
@@ -457,8 +520,10 @@ def initNMState {n m : ℕ} {T ε σ : ℝ} (hT : 0 < T) (hε0 : 0 < ε) (hε1 :
     (hσ0 : 0 ≤ σ) (hσ1 : σ < 1) {H : Euc n → Euc n → ℝ} (hH : HamLocalSmooth n (m + 6) H)
     {g : Euc n → ℝ} {u0 : Euc n → ℝ → ℝ} (hu0 : InitGuessSmooth n m T g u0) :
     NMState n m T ε σ H g :=
-  let hr := hu0.R0_reg_and_uniform_bound hT hσ0 hσ1 hH
-  let hs := hr.choose_spec.2 hε0 hε1
+  let L := max (spatialNorm n T (m + 6) u0) (spatialNorm n T (m + 4) (timeDeriv T u0))
+  have hL : 0 ≤ L := le_max_of_le_left (spatialNorm_nonneg _ _ _ _)
+  let hr := InitGuessSmooth.R0_reg_and_uniform_bound (T := T) hσ0 hσ1 hH hL
+  let hs := hr.choose_spec.2 hu0 (le_max_left _ _) (le_max_right _ _) hε0 hε1
   { u := u0
     classical := hu0.classical
     td0 := fun x ↦ hu0.diff_time x 0 ⟨le_rfl, hT.le⟩
@@ -775,12 +840,13 @@ theorem nm_iterates_unique {n m Nstar : ℕ} (hm : 1 ≤ m) {T ε θ₀ χ σ : 
 
 /-! ### Step 2 Modular Estimates (`main_short.tex:1630-1805`) -/
 
-/-- Uniform and `θ^j`-weighted Step 2 drift estimates for `b = D_p H(x, Dũ)`. -/
+/-- Step 2 drift estimates for `b = D_p H(x, Dũ)`, uniform for `|g|_{m+5} ≤ G`. -/
 theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n Nstar)
     {T M : ℝ} (_hT : 0 < T) (hM : 0 ≤ M) (H : Euc n → Euc n → ℝ)
-    (hH : HamLocalSmooth n (m + 6) H) (g : Euc n → ℝ)
-    (hg_cb : HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x)) :
+    (hH : HamLocalSmooth n (m + 6) H) (G : ℝ) (hG : 0 ≤ G) :
     ∃ M_b1 C_b : ℝ, 0 ≤ M_b1 ∧ 0 < C_b ∧
+      ∀ (g : Euc n → ℝ), HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x) →
+        spatialNorm n T (m + 5) (fun x _ ↦ g x) ≤ G →
       ∀ {θ : ℝ}, 1 ≤ θ → ∀ {u : Euc n → ℝ → ℝ},
         HasContBoundedSpatialDerivs n T 0 u → spatialNorm n T (m + 1) u ≤ M →
         HasBoundedSpatialDerivs n T (m + 1) u →
@@ -790,13 +856,10 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
           spatialNorm n T (m + 2) b ≤ C_b * θ ^ (2 : ℕ) ∧
           spatialNorm n T (m + 3) b ≤ C_b * θ ^ (3 : ℕ) ∧
           spatialNorm n T (m + 4) b ≤ C_b * θ ^ (4 : ℕ) := by
-  let g_fun : Euc n → ℝ → ℝ := fun x _ ↦ g x
   let intK : ℝ := ∫ y : Euc n, |K.fn y|
   have hintK_nn : 0 ≤ intK := integral_nonneg fun _ ↦ abs_nonneg _
-  let M_uT1 : ℝ := spatialNorm n T (m + 1) g_fun + intK * (M + spatialNorm n T (m + 1) g_fun)
-  have hMuT1_nn : 0 ≤ M_uT1 :=
-    add_nonneg (spatialNorm_nonneg _ _ _ _)
-      (mul_nonneg hintK_nn (add_nonneg hM (spatialNorm_nonneg _ _ _ _)))
+  let M_uT1 : ℝ := G + intK * (M + G)
+  have hMuT1_nn : 0 ≤ M_uT1 := add_nonneg hG (mul_nonneg hintK_nn (add_nonneg hM hG))
   let R₁ : ℝ := (n : ℝ) * M_uT1 + 1
   have hR1_nn : 0 ≤ R₁ := add_nonneg (mul_nonneg (Nat.cast_nonneg n) hMuT1_nn) zero_le_one
   obtain ⟨M_H1, hM_H1⟩ := hH R₁ hR1_nn
@@ -816,28 +879,27 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
   have hMb1_nn : 0 ≤ M_b1 :=
     mul_nonneg (mul_nonneg (mul_nonneg hC_c1.le (mul_nonneg (Nat.cast_nonneg n) hM_H1_nn))
       (pow_nonneg (by linarith) 1)) (by linarith)
-  let Mg1 := spatialNorm n T (m + 1) g_fun
-  let Mg5 := spatialNorm n T (m + 5) g_fun
-  have hMg1_nn : 0 ≤ Mg1 := spatialNorm_nonneg _ _ _ _
-  have hMg5_nn : 0 ≤ Mg5 := spatialNorm_nonneg _ _ _ _
   let C_sm_max := max C_sm2 (max C_sm3 C_sm4)
   let C_c_max := max C_c2 (max C_c3 C_c4)
   let C_b : ℝ := C_c_max * ((n : ℝ) * M_H1) * (1 + R₁) ^ (m + 4) *
-    (1 + (n : ℝ) * (Mg5 + C_sm_max * (M + Mg1))) + 1
-  refine ⟨M_b1, C_b, hMb1_nn, by positivity, fun {θ} hθ1 {u} hu_cb0 hu_low hu_bd ↦ ?_⟩
+    (1 + (n : ℝ) * (G + C_sm_max * (M + G))) + 1
+  refine ⟨M_b1, C_b, hMb1_nn, by positivity,
+    fun g hg_cb hg5 {θ} hθ1 {u} hu_cb0 hu_low hu_bd ↦ ?_⟩
+  have hg_bd5 := hg_cb.bounded.mono (by omega : m + 5 ≤ m + 6)
+  have hg1 := (spatialNorm_mono hg_bd5 (by omega : m + 1 ≤ m + 5)).trans hg5
   let uTilde := smoothedIterate K θ g u
   let b := fun x t ↦ hamGradP H x (spatialGradVec uTilde x t)
   have hug_bd : HasBoundedSpatialDerivs n T (m + 1) (fun y s ↦ u y s - g y) :=
     hu_bd.sub (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))
-  have hug_norm : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + Mg1 :=
+  have hug_norm : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + G :=
     (spatialNorm_sub_le hu_bd (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))).trans
-      (add_le_add hu_low le_rfl)
+      (add_le_add hu_low hg1)
   have hS_m1 := lemma_6_2_smoothing_same K (θ := θ) (by linarith) le_rfl zero_lt_one
     ((hasFiniteSpatialHolder_iff _).mpr ⟨hug_bd, fun h0 ↦ absurd rfl h0⟩)
   simp only [spatialHolderNorm_zero_exp] at hS_m1
   have huT_low : spatialNorm n T (m + 1) uTilde ≤ M_uT1 :=
     (spatialNorm_add_le (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6)) hS_m1.1.bounded).trans
-      (add_le_add le_rfl (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_norm hintK_nn)))
+      (add_le_add hg1 (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_norm hintK_nn)))
   have huT_cb5 := smoothedIterate_cb hθ1 K hg_cb hu_cb0 (m + 5) (by omega)
   have hgv_bd := huT_cb5.bounded.spatialGradVec
   have hDuT_bd1 : spatialNorm n T 1 (spatialGradVec uTilde) ≤ R₁ := by
@@ -871,11 +933,10 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
         (1 + spatialNorm n T s (spatialGradVec uTilde))),
       spatialNorm n T s b ≤ C_b * θ ^ (j : ℕ) :=
     fun s j hs_le _ hj2 C_s C_c hCs_pos hCs_le hCc_pos hCc_le hsm_s hcomp_s ↦ by
-      have huT_s1 : spatialNorm n T (s + 1) uTilde ≤ Mg5 + C_sm_max * θ ^ j * (M + Mg1) := by
-        have hg_s1 : spatialNorm n T (s + 1) g_fun ≤ Mg5 :=
-          spatialNorm_mono (hg_cb.bounded.mono (by omega : m + 5 ≤ m + 6)) (by omega)
+      have huT_s1 : spatialNorm n T (s + 1) uTilde ≤ G + C_sm_max * θ ^ j * (M + G) := by
+        have hg_s1 := (spatialNorm_mono hg_bd5 (by omega : s + 1 ≤ m + 5)).trans hg5
         have hS_le : spatialNorm n T (s + 1) (smoothOp K θ (fun y τ ↦ u y τ - g y)) ≤
-            C_sm_max * θ ^ j * (M + Mg1) :=
+            C_sm_max * θ ^ j * (M + G) :=
           hsm_s.trans (mul_le_mul (mul_le_mul_of_nonneg_right hCs_le (pow_nonneg (by linarith) j))
             hug_norm (spatialNorm_nonneg _ _ _ _)
             (mul_nonneg (hCs_pos.le.trans hCs_le) (pow_nonneg (by linarith) j)))
@@ -886,12 +947,12 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
         exact (spatialNorm_add_le (hg_cb.bounded.mono (by omega : s + 1 ≤ m + 6))
           hSm_bd).trans (add_le_add hg_s1 hS_le)
       have h1m : 1 + spatialNorm n T s (spatialGradVec uTilde) ≤
-          (1 + (n : ℝ) * (Mg5 + C_sm_max * (M + Mg1))) * θ ^ j := by
+          (1 + (n : ℝ) * (G + C_sm_max * (M + G))) * θ ^ j := by
         have hgv := spatialNorm_spatialGradVec_le (huT_cb5.bounded.mono (by omega : s + 1 ≤ m + 5))
         have hnm := mul_le_mul_of_nonneg_left huT_s1 (Nat.cast_nonneg n)
         have h1θ := one_le_pow₀ hθ1 (n := j)
-        have hMg5_θ : (n : ℝ) * Mg5 ≤ ((n : ℝ) * Mg5) * θ ^ j :=
-          le_mul_of_one_le_right (mul_nonneg (Nat.cast_nonneg n) hMg5_nn) h1θ
+        have hG_θ : (n : ℝ) * G ≤ ((n : ℝ) * G) * θ ^ j :=
+          le_mul_of_one_le_right (mul_nonneg (Nat.cast_nonneg n) hG) h1θ
         linarith
       have h0uT_nn : 0 ≤ 1 + spatialNorm n T 0 (spatialGradVec uTilde) :=
         add_nonneg zero_le_one (spatialNorm_nonneg _ _ _ _)
@@ -905,7 +966,7 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
         (add_nonneg zero_le_one (spatialNorm_nonneg _ _ _ _))
         (mul_nonneg hpre_nn (pow_nonneg (add_nonneg zero_le_one hR1_nn) _))
       have hCb_ge : C_c_max * ((n : ℝ) * M_H1) * (1 + R₁) ^ (m + 4) *
-          (1 + (n : ℝ) * (Mg5 + C_sm_max * (M + Mg1))) ≤ C_b := by
+          (1 + (n : ℝ) * (G + C_sm_max * (M + G))) ≤ C_b := by
         dsimp only [C_b]; linarith
       have hfin := hcomp_s.trans hm1
       have hθj_nn : 0 ≤ θ ^ j := pow_nonneg (by linarith) j
@@ -945,12 +1006,15 @@ theorem nm_drift_bounds (n m Nstar : ℕ) (hm : 1 ≤ m) (K : SmoothingKernel n 
       hsm.2 hc
   exact ⟨hb1, h2, h3, h4⟩
 
-/-- High-norm correction bounds for Step 2 (`main_short.tex:1645-1695`). -/
+/-- High-norm correction bounds for Step 2, uniform for `|g|_{m+5} ≤ G`
+(`main_short.tex:1645-1695`). -/
 theorem nm_corr_step_bounds (n m Nstar : ℕ) (hm : 1 ≤ m)
     (K : SmoothingKernel n Nstar) {T σ M : ℝ} (hT : 0 < T) (hσ0 : 0 ≤ σ) (hσ1 : σ < 1)
-    (hM : 0 ≤ M) (H : Euc n → Euc n → ℝ) (hH : HamLocalSmooth n (m + 6) H) (g : Euc n → ℝ)
-    (hg_cb : HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x)) :
+    (hM : 0 ≤ M) (H : Euc n → Euc n → ℝ) (hH : HamLocalSmooth n (m + 6) H)
+    (G : ℝ) (hG : 0 ≤ G) :
     ∃ C_h1 C_hNs C_hN1s : ℝ, 0 < C_h1 ∧ 0 < C_hNs ∧ 0 < C_hN1s ∧
+      ∀ (g : Euc n → ℝ), HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x) →
+        spatialNorm n T (m + 5) (fun x _ ↦ g x) ≤ G →
       ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ → ∀ {u R h : Euc n → ℝ → ℝ},
         HasContBoundedSpatialDerivs n T 0 u → spatialNorm n T (m + 1) u ≤ M →
         HasBoundedSpatialDerivs n T (m + 1) u → HasContBoundedSpatialDerivs n T m R →
@@ -963,7 +1027,7 @@ theorem nm_corr_step_bounds (n m Nstar : ℕ) (hm : 1 ≤ m)
           spatialHolderNorm n T (m + 4) σ h ≤
             C_hN1s * ε ^ (-(1 + σ) / 2) * θ ^ (4 : ℝ) * spatialNorm n T m R := by
   obtain ⟨M_b1, C_b, hMb1_nn, hCb_pos, hdrift⟩ :=
-    nm_drift_bounds n m Nstar hm K hT hM H hH g hg_cb
+    nm_drift_bounds n m Nstar hm K hT hM H hH G hG
   let intK : ℝ := ∫ y : Euc n, |K.fn y|
   have hintK_nn : 0 ≤ intK := integral_nonneg fun _ ↦ abs_nonneg _
   obtain ⟨C_s3, hC_s3, hsm3⟩ :=
@@ -983,8 +1047,8 @@ theorem nm_corr_step_bounds (n m Nstar : ℕ) (hm : 1 ≤ m)
   let C_hNs : ℝ := C_c2 * (1 + C_b * C_h1 + M_b1 * C_h3) + 1
   let C_hN1s : ℝ := C_c3 * (1 + C_b * C_h1 + M_b1 * C_h4) + 1
   refine ⟨C_h1, C_hNs, C_hN1s, by positivity, by positivity, by positivity,
-    fun {ε θ} hε0 hε1 hθ1 {u R h} hu_cb0 hu_low hu_bd hR_cb hh ↦ ?_⟩
-  obtain ⟨hb1_bd, hb2_bd, hb3_bd, hb4_bd⟩ := hdrift hθ1 hu_cb0 hu_low hu_bd
+    fun g hg_cb hg5 {ε θ} hε0 hε1 hθ1 {u R h} hu_cb0 hu_low hu_bd hR_cb hh ↦ ?_⟩
+  obtain ⟨hb1_bd, hb2_bd, hb3_bd, hb4_bd⟩ := hdrift g hg_cb hg5 hθ1 hu_cb0 hu_low hu_bd
   have hb_cb4 : HasContBoundedSpatialDerivs n T (m + 4)
       (fun x t ↦ hamGradP H x (spatialGradVec (smoothedIterate K θ g u) x t)) :=
     nm_drift_cb hθ1 K hH hg_cb hu_cb0

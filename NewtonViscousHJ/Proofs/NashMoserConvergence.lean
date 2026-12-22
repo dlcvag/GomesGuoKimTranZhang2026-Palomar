@@ -20,7 +20,7 @@ This module completes Section 6 of `main_short.tex:1055-1105, 1835-1867`:
   `|·|_m` to a classical bounded solution `u ∈ C_b^{m+1}` solving `f_ε[u] = 0` on `ℝⁿ × (0, T]`
   with `u(·, 0) = g`.
 - `theorem_6_1_nash_moser_criterion`: Theorem 6.1 (`Small-viscosity Nash--Moser convergence
-  criterion`), stated 1-to-1 with `main_short.tex:1055-1105` (iterate existence, uniqueness, PDE
+  criterion`), uniform over bounded families of initial guesses (existence, uniqueness, PDE
   identity, superexponential residual decay `|R_k|_m ≤ θ₀^(-a χ^k)`, and convergence rate
   `|u^k - u|_{m+1} ≤ C (θ₀^(1 - a))^(χ^k)`).
 - `witness_section_6`: unconditional non-vacuity and non-degeneracy witness for Theorem 6.1
@@ -371,9 +371,10 @@ theorem theorem_6_1_nash_moser_criterion_of_initGuess {μ : ℝ} (hμ0 : 0 ≤ �
     ∃ a χ : ℝ, 1 < a ∧ a < 2 ∧ 1 < χ ∧ χ < 2 ∧
       ∀ (n m Nstar : ℕ), 1 ≤ m → m + 3 ≤ Nstar →
         ∀ (K : SmoothingKernel n Nstar) {T : ℝ}, 0 < T →
-          ∀ (H : Euc n → Euc n → ℝ), HamLocalSmooth n (m + 6) H →
-            ∀ (g : Euc n → ℝ) (u0 : Euc n → ℝ → ℝ), InitGuessSmooth n m T g u0 →
-        ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+        ∀ (H : Euc n → Euc n → ℝ), HamLocalSmooth n (m + 6) H →
+        ∀ L : ℝ, 0 ≤ L → ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+          ∀ (g : Euc n → ℝ) (u0 : Euc n → ℝ → ℝ), InitGuessSmooth n m T g u0 →
+            spatialNorm n T (m + 6) u0 ≤ L → spatialNorm n T (m + 4) (timeDeriv T u0) ≤ L →
           ∀ {ε θ₀ : ℝ}, 0 < ε → ε ≤ 1 → Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
             spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-a) →
             ∃ (uSeq : ℕ → Euc n → ℝ → ℝ) (u : Euc n → ℝ → ℝ),
@@ -414,14 +415,14 @@ theorem theorem_6_1_nash_moser_criterion_of_initGuess {μ : ℝ} (hμ0 : 0 ≤ �
   have hσ0 : 0 ≤ nmSigma μ := (nmSigma_pos hμ0 hμ1).le
   have hσ1 : nmSigma μ < 1 := nmSigma_lt_one hμ0 hμ1
   obtain ⟨C_tail, hC_tail, htail_sum⟩ := nm_superexp_tail_sum ha_gt1 hχ_gt1
-  refine ⟨a, χ, ha_gt1, ha_lt2, hχ_gt1, hχ_lt2, fun n m Nstar hm hNstar K T hT H hH g u0 hu0 ↦ ?_⟩
+  refine ⟨a, χ, ha_gt1, ha_lt2, hχ_gt1, hχ_lt2, fun n m Nstar hm hNstar K T hT H hH L hL ↦ ?_⟩
   obtain ⟨Θ_star, M, C_step, hΘ_ge2, hM_nn, hC_step, hboot_ind⟩ :=
-    nm_bootstrap_induction n m Nstar hm hNstar K hT hμ0 hμ1 H hH g u0 hu0
+    nm_bootstrap_induction n m Nstar hm hNstar K hT hμ0 hμ1 H hH hL
   refine ⟨Θ_star, C_step * C_tail, hΘ_ge2, mul_pos hC_step hC_tail, ?_⟩
-  intro ε θ₀ hε hε1 hΘ_le hboot hR0
+  intro g u0 hu0 hu0_bd ht0_bd ε θ₀ hε hε1 hΘ_le hboot hR0
   have hθ : 2 ≤ θ₀ := hΘ_ge2.trans hΘ_le
   have hθ_pos : 0 < θ₀ := by linarith
-  have h_ind := hboot_ind hε hε1 hθ hΘ_le hboot hR0
+  have h_ind := hboot_ind hu0 hu0_bd ht0_bd hε hε1 hθ hΘ_le hboot hR0
   let uSeq : ℕ → Euc n → ℝ → ℝ := nmSeq hm hT hε hε1 hθ hχ_gt1 hσ0 hσ1 K hH hu0
   let stSeq : ℕ → NMState n m T ε (nmSigma μ) H g :=
     nmStateSeq hm hT hε hε1 hθ hχ_gt1 hσ0 hσ1 K hH hu0
@@ -484,16 +485,17 @@ theorem theorem_6_1_nash_moser_criterion_of_initGuess {μ : ℝ} (hμ0 : 0 ≤ �
     exact (h_ind k).1.trans_eq hpow
 
 /-- **Theorem 6.1 (`thm:criterion-new`, `main_short.tex:1055-1104`)**: Small-viscosity Nash--Moser
-convergence criterion with the exact isotropic space--time hypothesis `IsotropicCb n T (m + 6) u0`
-and `u0(·, 0) = g` stated in the paper. -/
+convergence criterion with common constants for all initial guesses in a bounded subset of
+the isotropic space `C_b^{m+6}`, including their initial traces. -/
 theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1) :
     ∃ a χ : ℝ, 1 < a ∧ a < 2 ∧ 1 < χ ∧ χ < 2 ∧
       ∀ (n m Nstar : ℕ), 1 ≤ m → m + 3 ≤ Nstar →
         ∀ (K : SmoothingKernel n Nstar) {T : ℝ}, 0 < T →
-          ∀ (H : Euc n → Euc n → ℝ), HamLocalSmooth n (m + 6) H →
-            ∀ (g : Euc n → ℝ) (u0 : Euc n → ℝ → ℝ),
-              IsotropicCb n T (m + 6) u0 → (∀ x : Euc n, u0 x 0 = g x) →
-        ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+        ∀ (H : Euc n → Euc n → ℝ), HamLocalSmooth n (m + 6) H →
+        ∀ Λ : ℝ, 0 ≤ Λ → ∃ Θ_star C : ℝ, 2 ≤ Θ_star ∧ 0 < C ∧
+          ∀ (g : Euc n → ℝ) (u0 : Euc n → ℝ → ℝ),
+            IsotropicCb n T (m + 6) u0 → (∀ x : Euc n, u0 x 0 = g x) →
+            (∀ j ≤ m + 6, spatialNorm n T (m + 6 - j) (iterTimeDeriv T j u0) ≤ Λ) →
           ∀ {ε θ₀ : ℝ}, 0 < ε → ε ≤ 1 → Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
             spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-a) →
             ∃ (uSeq : ℕ → Euc n → ℝ → ℝ) (u : Euc n → ℝ → ℝ),
@@ -527,8 +529,16 @@ theorem theorem_6_1_nash_moser_criterion {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ
                 C * (θ₀ ^ (1 - a)) ^ (χ ^ k)) := by
   obtain ⟨a, χ, ha1, ha2, hχ1, hχ2, hmain⟩ :=
     theorem_6_1_nash_moser_criterion_of_initGuess hμ0 hμ1
-  exact ⟨a, χ, ha1, ha2, hχ1, hχ2, fun n m Nstar hm hNstar K T hT H hH g u0 hiso hinit ↦
-    hmain n m Nstar hm hNstar K hT H hH g u0 (hiso.toInitGuessSmooth hinit)⟩
+  refine ⟨a, χ, ha1, ha2, hχ1, hχ2, fun n m Nstar hm hNstar K T hT H hH Λ hΛ ↦ ?_⟩
+  obtain ⟨Θ, C, hΘ, hC, hsolve⟩ :=
+    hmain n m Nstar hm hNstar K hT H hH Λ hΛ
+  refine ⟨Θ, C, hΘ, hC, fun g u0 hiso hinit hb ↦ ?_⟩
+  have hu : spatialNorm n T (m + 6) u0 ≤ Λ := by simpa using hb 0 (Nat.zero_le _)
+  have ht : spatialNorm n T (m + 4) (timeDeriv T u0) ≤ Λ :=
+    (spatialNorm_mono (hiso.spatial_cb 1 (by omega)).bounded
+      (by omega : m + 4 ≤ m + 6 - 1)).trans (hb 1 (by omega))
+  intro ε θ₀ hε hε1
+  exact hsolve g u0 (hiso.toInitGuessSmooth hinit) hu ht hε hε1
 
 /-! ### Unconditional Section 6 Non-Vacuity & Non-Degeneracy Witness -/
 
@@ -928,9 +938,13 @@ theorem witness_section_6 :
   let K : SmoothingKernel 1 4 := Classical.choice (exists_smoothingKernel 1 4)
   obtain ⟨a, χ, ha_gt1, ha_lt2, hχ_gt1, hχ_lt2, hcrit⟩ :=
     theorem_6_1_nash_moser_criterion (μ := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
+  let f := fun j : ℕ ↦ spatialNorm 1 1 (7 - j) (iterTimeDeriv 1 j witnessU06)
+  obtain ⟨Λ, hΛ⟩ := ((Set.finite_Iic (7 : ℕ)).image f).bddAbove
+  have hΛ0 : 0 ≤ Λ :=
+    (spatialNorm_nonneg 1 1 (7 - 0) (iterTimeDeriv 1 0 witnessU06)).trans
+      (hΛ ⟨0, Nat.zero_le _, rfl⟩)
   obtain ⟨Θ_star, C, hΘ_ge2, hC_pos, hsolve⟩ :=
-    hcrit 1 1 4 le_rfl le_rfl K (by norm_num : (0 : ℝ) < 1) witnessH6 witnessH6_smooth
-      witnessG6 witnessU06 witnessU06_iso (fun _ ↦ rfl)
+    hcrit 1 1 4 le_rfl le_rfl K (by norm_num : (0 : ℝ) < 1) witnessH6 witnessH6_smooth Λ hΛ0
   let θ₀ : ℝ := max Θ_star 4
   have hθ_geΘ : Θ_star ≤ θ₀ := le_max_left _ _
   have hθ_ge4 : 4 ≤ θ₀ := le_max_right _ _
@@ -970,7 +984,8 @@ theorem witness_section_6 :
       _ = (1 / 2 : ℝ) * θ₀ ^ (-a) := by rw [mul_one, hε_half]
       _ ≤ θ₀ ^ (-a) := by linarith
   obtain ⟨uSeq, u, hu0_eq, huSeq_cl, hstep_sol, _, hR_decay, hu_cl, hu_cb, hu_g, hpde_u, hu_rate⟩ :=
-    hsolve hε_pos hε_le1 hθ_geΘ hboot hR0_le
+    hsolve witnessG6 witnessU06 witnessU06_iso (fun _ ↦ rfl)
+      (fun j hj ↦ hΛ ⟨j, hj, rfl⟩) hε_pos hε_le1 hθ_geΘ hboot hR0_le
   have hu_ne : u ≠ witnessU06 := by
     intro hu_eq
     let x₀ : Euc 1 := WithLp.toLp 2 (fun _ : Fin 1 ↦ Real.pi / 2)

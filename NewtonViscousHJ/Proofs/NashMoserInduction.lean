@@ -35,14 +35,19 @@ noncomputable section
 (`main_short.tex:1700-1805`). Combines `lemma_6_7_residual_identity_Icc` with
 `lemma_6_2_smoothing_same`, `spatialHolderNorm_inner_zero_le`, `hamGradP_sub_spatialNorm_zero_le`,
 `lemma_6_3_smoothing_approx` (at `σ = 0`), `spatialHolderNorm_comp_le`, `nm_corr_step_bounds`,
-and `viscousQuadRem_spatialHolderNorm_le`. -/
+and `viscousQuadRem_spatialHolderNorm_le`. The constants are uniform over initial
+traces whose spatial and Hölder norms satisfy the given bound `G`. -/
 theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 ≤ Nstar)
     (K : SmoothingKernel n Nstar) {T σ M M_h : ℝ} (hT : 0 < T) (hσ0 : 0 ≤ σ)
     (hσ1 : σ < 1) (hM : 0 ≤ M) (hMh : 0 ≤ M_h) (H : Euc n → Euc n → ℝ)
-    (hH : HamLocalSmooth n (m + 6) H) (g : Euc n → ℝ)
-    (hg_cb : HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x))
-    (hg_hol : HasFiniteSpatialHolder n T (m + 4) σ (fun x _ ↦ g x)) :
-    ∃ C_ρ C_B : ℝ, 1 ≤ C_ρ ∧ 0 < C_B ∧ ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ →
+    (hH : HamLocalSmooth n (m + 6) H) (G : ℝ) (hG : 0 ≤ G) :
+    ∃ C_ρ C_B : ℝ, 1 ≤ C_ρ ∧ 0 < C_B ∧
+      ∀ (g : Euc n → ℝ),
+        HasContBoundedSpatialDerivs n T (m + 6) (fun x _ ↦ g x) →
+        HasFiniteSpatialHolder n T (m + 4) σ (fun x _ ↦ g x) →
+        spatialNorm n T (m + 5) (fun x _ ↦ g x) ≤ G →
+        spatialHolderNorm n T (m + 4) σ (fun x _ ↦ g x) ≤ G →
+      ∀ {ε θ : ℝ}, 0 < ε → ε ≤ 1 → 1 ≤ θ →
       ∀ {u h : Euc n → ℝ → ℝ},
         IsClassicalParabolicSol n T u →
         (∀ y : Euc n, HasDerivWithinAt (u y) (timeDeriv T u y 0) (Set.Icc 0 T) 0) →
@@ -66,15 +71,10 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
               ε ^ (-(1 + σ) / 2) * θ ^ (4 : ℝ) *
                 (θ ^ (-(m : ℝ)) * spatialNorm n T m (viscousResidual T ε H u) +
                   (spatialNorm n T m (viscousResidual T ε H u)) ^ 2)) := by
-  let g_fun : Euc n → ℝ → ℝ := fun x _ ↦ g x
   let intK : ℝ := ∫ y : Euc n, |K.fn y|
   have hintK_nn : 0 ≤ intK := integral_nonneg fun _ ↦ abs_nonneg _
-  let Mg1 : ℝ := spatialNorm n T (m + 1) g_fun
-  have hMg1_nn : 0 ≤ Mg1 := spatialNorm_nonneg _ _ _ _
-  let Mg_hol : ℝ := spatialHolderNorm n T (m + 4) σ g_fun
-  have hMghol_nn : 0 ≤ Mg_hol := spatialHolderNorm_nonneg _ _ _ _ _
-  let M_uT1 : ℝ := Mg1 + intK * (M + Mg1)
-  have hMuT1_nn : 0 ≤ M_uT1 := add_nonneg hMg1_nn (mul_nonneg hintK_nn (add_nonneg hM hMg1_nn))
+  let M_uT1 : ℝ := G + intK * (M + G)
+  have hMuT1_nn : 0 ≤ M_uT1 := add_nonneg hG (mul_nonneg hintK_nn (add_nonneg hM hG))
   let R_ball : ℝ := (n : ℝ) * max (M + M_h) M_uT1 + 1
   have hRball_nn : 0 ≤ R_ball :=
     add_nonneg (mul_nonneg (Nat.cast_nonneg n) (le_max_of_le_right hMuT1_nn)) zero_le_one
@@ -85,15 +85,15 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   obtain ⟨C_in, hC_in, hin⟩ := spatialHolderNorm_inner_zero_le n (m + 3) hσ0 hσ1
   obtain ⟨C_comp, hC_comp, hcomp⟩ := spatialHolderNorm_comp_le n n (m + 3) hσ0 hσ1
   obtain ⟨C_h1, C_hNs, C_hN1s, hCh1, _hChNs, hChN1s, hcorr⟩ :=
-    nm_corr_step_bounds n m Nstar hm K hT hσ0 hσ1 hM H hH g hg_cb
+    nm_corr_step_bounds n m Nstar hm K hT hσ0 hσ1 hM H hH G hG
   obtain ⟨C_q, hC_q, hquad⟩ := viscousQuadRem_spatialHolderNorm_le n (m + 3) (by omega) hσ0 hσ1
   let B_u : ℝ := 1 + (1 + (n : ℝ)) * (n : ℝ) * M
   let B_uT : ℝ := 1 + (1 + (n : ℝ)) * (n : ℝ) * M_uT1
-  let K_g : ℝ := (1 + intK) * Mg_hol
+  let K_g : ℝ := (1 + intK) * G
   let C_uT4 : ℝ := (1 + (n : ℝ) * (1 + K_g) + (n : ℝ) * intK)
   let C_A : ℝ := C_comp * ((n : ℝ) * M_H) *
     (B_u ^ (m + 3) * (1 + (n : ℝ)) + B_uT ^ (m + 3) * C_uT4)
-  let C_A0 : ℝ := (n : ℝ) ^ 3 * M_H * C_ap * (M + Mg1)
+  let C_A0 : ℝ := (n : ℝ) ^ 3 * M_H * C_ap * (M + G)
   let M_1 : ℝ := 1 + M + M_h
   let C_termB1 : ℝ := C_in * C_A0 * ((n : ℝ) * C_hN1s)
   let C_termB2 : ℝ := C_in * C_A * ((n : ℝ) * C_h1)
@@ -107,7 +107,7 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   have hB_uT_nn : 0 ≤ B_uT :=
     add_nonneg zero_le_one (mul_nonneg (mul_nonneg (add_nonneg zero_le_one (Nat.cast_nonneg n))
       (Nat.cast_nonneg n)) hMuT1_nn)
-  have hKg_nn : 0 ≤ K_g := mul_nonneg (add_nonneg zero_le_one hintK_nn) hMghol_nn
+  have hKg_nn : 0 ≤ K_g := mul_nonneg (add_nonneg zero_le_one hintK_nn) hG
   have hCuT4_nn : 0 ≤ C_uT4 :=
     add_nonneg (add_nonneg zero_le_one (mul_nonneg (Nat.cast_nonneg n)
       (add_nonneg zero_le_one hKg_nn))) (mul_nonneg (Nat.cast_nonneg n) hintK_nn)
@@ -117,7 +117,7 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
         (mul_nonneg (pow_nonneg hB_uT_nn _) hCuT4_nn))
   have hCA0_nn : 0 ≤ C_A0 :=
     mul_nonneg (mul_nonneg (mul_nonneg (pow_nonneg (Nat.cast_nonneg n) 3) hMH_nn) hC_ap.le)
-      (add_nonneg hM hMg1_nn)
+      (add_nonneg hM hG)
   have hM1_nn : 0 ≤ M_1 := add_nonneg (add_nonneg zero_le_one hM) hMh
   have hCB1_nn : 0 ≤ C_termB1 :=
     mul_nonneg (mul_nonneg hC_in.le hCA0_nn) (mul_nonneg (Nat.cast_nonneg n) hChN1s.le)
@@ -130,8 +130,11 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
       le_max_of_le_left (add_nonneg hCB2_nn hCQ1_nn)
     dsimp only [C_B]; linarith
   refine ⟨C_ρ, C_B, le_add_of_nonneg_right hintK_nn, hCB_pos,
-    fun {ε θ} hε0 hε1 hθ1 {u h} hu_cl hu_td0 hu_cb4 hu_hol4 hu_low hR_cb3 hR_hol3 hR_le1
-      hh_cb4 hh_hol4 hh_low hh_sol ↦ ?_⟩
+    fun g hg_cb hg_hol hg5 hg4 {ε θ} hε0 hε1 hθ1 {u h} hu_cl hu_td0 hu_cb4 hu_hol4 hu_low
+      hR_cb3 hR_hol3 hR_le1 hh_cb4 hh_hol4 hh_low hh_sol ↦ ?_⟩
+  have hg1 : spatialNorm n T (m + 1) (fun x _ ↦ g x) ≤ G :=
+    (spatialNorm_mono (hg_cb.bounded.mono (by omega : m + 5 ≤ m + 6))
+      (by omega : m + 1 ≤ m + 5)).trans hg5
   have hθ_pos : 0 < θ := lt_of_lt_of_le zero_lt_one hθ1
   let R := viscousResidual T ε H u
   let uTilde := smoothedIterate K θ g u
@@ -158,8 +161,9 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
     refine (spatialHolderNorm_sub_le hR_hol3 hS_R.1).trans ?_
     exact (add_le_add le_rfl hS_R.2).trans_eq (by dsimp only [C_ρ]; ring)
   -- Correction bounds
-  obtain ⟨hh1_le, _hhNs, hhN1s⟩ := hcorr hε0 hε1 hθ1 (hu_cb4.mono (Nat.zero_le _)) hu_low
-    (hu_cb4.bounded.mono (by omega : m + 1 ≤ m + 4)) (hR_cb3.mono (by omega : m ≤ m + 3)) hh_sol
+  obtain ⟨hh1_le, _hhNs, hhN1s⟩ := hcorr g hg_cb hg5 hε0 hε1 hθ1
+    (hu_cb4.mono (Nat.zero_le _)) hu_low (hu_cb4.bounded.mono (by omega : m + 1 ≤ m + 4))
+    (hR_cb3.mono (by omega : m ≤ m + 3)) hh_sol
   have hRm_nn := spatialNorm_nonneg n T m R
   have hRm_le1 : spatialNorm n T m R ≤ 1 := hR_le1
   have hRmq_le : (spatialNorm n T m R) ^ 2 ≤ spatialNorm n T m R := by
@@ -168,9 +172,9 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   have hug_bd : HasBoundedSpatialDerivs n T (m + 1) (fun y s ↦ u y s - g y) :=
     (hu_cb4.bounded.mono (by omega : m + 1 ≤ m + 4)).sub
       (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))
-  have hug_le : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + Mg1 :=
+  have hug_le : spatialNorm n T (m + 1) (fun y s ↦ u y s - g y) ≤ M + G :=
     (spatialNorm_sub_le (hu_cb4.bounded.mono (by omega : m + 1 ≤ m + 4))
-      (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))).trans (add_le_add hu_low le_rfl)
+      (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))).trans (add_le_add hu_low hg1)
   have hS_m1 := lemma_6_2_smoothing_same K hθ_pos le_rfl zero_lt_one
     ((hasFiniteSpatialHolder_iff _).mpr ⟨hug_bd, fun h0 ↦ absurd rfl h0⟩)
   simp only [spatialHolderNorm_zero_exp] at hS_m1
@@ -179,16 +183,16 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   have huT_m1 : spatialNorm n T (m + 1) uTilde ≤ M_uT1 := by
     refine (spatialNorm_add_le (hg_cb.bounded.mono (by omega : m + 1 ≤ m + 6))
       hS_m1.1.bounded).trans ?_
-    exact add_le_add le_rfl (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_le hintK_nn))
+    exact add_le_add hg1 (hS_m1.2.trans (mul_le_mul_of_nonneg_left hug_le hintK_nn))
   have hS_hol4 := lemma_6_2_smoothing_same K hθ_pos hσ0 hσ1 (hu_hol4.sub hg_hol)
   have huT_hol4 : HasFiniteSpatialHolder n T (m + 4) σ uTilde :=
     hg_hol.add hS_hol4.1
   have huT_hol4_le : spatialHolderNorm n T (m + 4) σ uTilde ≤
       K_g + intK * spatialHolderNorm n T (m + 4) σ u := by
+    have hug := (spatialHolderNorm_sub_le hu_hol4 hg_hol).trans (add_le_add le_rfl hg4)
     have h1 := (spatialHolderNorm_add_le hg_hol hS_hol4.1).trans
-      (add_le_add_right (hS_hol4.2.trans (mul_le_mul_of_nonneg_left
-        (spatialHolderNorm_sub_le hu_hol4 hg_hol) hintK_nn)) _)
-    exact h1.trans_eq (by dsimp only [K_g, Mg_hol]; ring)
+      (add_le_add hg4 (hS_hol4.2.trans (mul_le_mul_of_nonneg_left hug hintK_nn)))
+    exact h1.trans_eq (by dsimp only [K_g]; ring)
   have hDu_ball : ∀ x : Euc n, ∀ t ∈ Set.Icc 0 T, ‖spatialGradVec u x t‖ ≤ R_ball :=
     fun x t ht ↦ by
       have h1 := (norm_le_spatialNorm
@@ -272,7 +276,7 @@ theorem nm_res_holder_step_rec (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
       simp only [Nat.cast_one, Nat.cast_add]; ring
     rw [hexp] at hap_ug
     have huuT_1 : spatialNorm n T 1 (fun x t ↦ u x t - uTilde x t) ≤
-        C_ap * θ ^ (-(m : ℝ)) * (M + Mg1) := by
+        C_ap * θ ^ (-(m : ℝ)) * (M + G) := by
       rw [spatialNorm_congr hDiff_uT]
       exact hap_ug.2.trans (mul_le_mul_of_nonneg_left hug_le
         (mul_nonneg hC_ap.le (Real.rpow_nonneg hθ_pos.le _)))
@@ -488,16 +492,17 @@ private lemma rpow_neg_le_scale_rpow_mul {θ₀ χ μ p ε : ℝ} (hθ0 : 2 ≤ 
   exact h1.trans (h2 ▸ h3)
 
 /-- Global `(ε, θ₀)`-uniform strong induction for Theorem 6.1 (`main_short.tex:1575-1832`).
-For fixed `n, m, N_* ≥ m + 3, K, T > 0, μ ∈ [0, 1), H, g, u⁰`, there exist constants
-`Θ_star ≥ 2`, `M ≥ 0`, `C_step > 0` (independent of `ε` and `θ₀`) such that whenever
+For fixed `n, m, N_* ≥ m + 3, K, T > 0, μ ∈ [0, 1), H` and an initial norm bound `L`,
+choose `Θ_star ≥ 2`, `M ≥ 0`, `C_step > 0` uniformly in `g, u⁰, ε, θ₀`. Whenever
 `Θ_star ≤ θ₀`, `θ₀ ^ (-μ) ≤ ε ≤ 1`, and `|R₀|_m ≤ θ₀ ^ (-nmExpA)`, the Newton iterates
 `u^k = nmSeq ... k` and residuals `R_k = nmRes ... k` satisfy `|R_k|_m ≤ θ_k ^ (-a)`,
 `|u^k|_{m+1} ≤ M`, and `|u^{k+1} - u^k|_{m+1} ≤ C_step * θ_k ^ (1 - a)` for all `k : ℕ`. -/
 theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 ≤ Nstar)
     (K : SmoothingKernel n Nstar) {T μ : ℝ} (hT : 0 < T) (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
-    (H : Euc n → Euc n → ℝ) (hH : HamLocalSmooth n (m + 6) H) (g : Euc n → ℝ)
-    (u0 : Euc n → ℝ → ℝ) (hu0 : InitGuessSmooth n m T g u0) :
+    (H : Euc n → Euc n → ℝ) (hH : HamLocalSmooth n (m + 6) H) {L : ℝ} (hL : 0 ≤ L) :
     ∃ Θ_star M C_step : ℝ, 2 ≤ Θ_star ∧ 0 ≤ M ∧ 0 < C_step ∧
+      ∀ {g : Euc n → ℝ} {u0 : Euc n → ℝ → ℝ} (hu0 : InitGuessSmooth n m T g u0),
+        spatialNorm n T (m + 6) u0 ≤ L → spatialNorm n T (m + 4) (timeDeriv T u0) ≤ L →
       ∀ {ε θ₀ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hθ : 2 ≤ θ₀),
         Θ_star ≤ θ₀ → θ₀ ^ (-μ) ≤ ε →
         spatialNorm n T m (viscousResidual T ε H u0) ≤ θ₀ ^ (-nmExpA) →
@@ -522,32 +527,27 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   have hp_pos : 0 < p := nmExpP_pos hμ0 hμ1
   have hχ_gt1 : 1 < χ := nmExpChi_gt_one hμ1
   have hω_pos : 0 < ω_exp := nmOmega_pos hμ0 hμ1
-  let M : ℝ := spatialNorm n T (m + 1) u0 + 1
-  have hM_nn : 0 ≤ M := add_nonneg (spatialNorm_nonneg _ _ _ _) zero_le_one
-  have hu0_m1_le : spatialNorm n T (m + 1) u0 ≤ M := by
-    dsimp only [M]; exact le_add_of_nonneg_right zero_le_one
-  have hg_cb := hu0.g_cb hT
-  have hg_hol := hu0.g_holder hT hσ0 hσ1
-  have hu0_hol4 := hu0.u0_holder hσ0 hσ1
-  let M_u04 : ℝ := spatialHolderNorm n T (m + 4) σ u0
-  let M_u0g : ℝ := spatialHolderNorm n T (m + 3) σ (fun y s ↦ u0 y s - g y)
-  have hMu04_nn : 0 ≤ M_u04 := spatialHolderNorm_nonneg _ _ _ _ _
-  have hMu0g_nn : 0 ≤ M_u0g := spatialHolderNorm_nonneg _ _ _ _ _
-  have hu0g_hol3 : HasFiniteSpatialHolder n T (m + 3) σ (fun y s ↦ u0 y s - g y) :=
-    (hu0_hol4.sub hg_hol).mono (by omega : m + 3 ≤ m + 4)
-  obtain ⟨M_R0, hMR0_nn, hR0_spec⟩ := hu0.R0_reg_and_uniform_bound hT hσ0 hσ1 hH
+  let M : ℝ := L + 1
+  have hM_nn : 0 ≤ M := add_nonneg hL zero_le_one
+  -- The same Hölder bound applies to the initial guess and its trace.
+  let M_u04 : ℝ := (1 + (n : ℝ)) * L
+  let M_u0g : ℝ := M_u04 + M_u04
+  have hMu04_nn : 0 ≤ M_u04 := mul_nonneg (by positivity) hL
+  have hMu0g_nn : 0 ≤ M_u0g := add_nonneg hMu04_nn hMu04_nn
+  obtain ⟨M_R0, hMR0_nn, hR0_spec⟩ :=
+    InitGuessSmooth.R0_reg_and_uniform_bound (T := T) hσ0 hσ1 hH hL
   obtain ⟨C_68, hC68_pos, h68⟩ := proposition_6_8_onestep_estimate n m (m + 3) Nstar hm (by omega)
     K hT hσ0 hσ1 (by
       have h1 : ((m + 3 : ℕ) : ℝ) ≤ (Nstar : ℝ) := by exact_mod_cast hNstar
       linarith) hM_nn H
     (fun R hR ↦ let ⟨M', hM'⟩ := hH R hR; ⟨M', hM'.mono (by omega : m + 2 ≤ m + 6)⟩)
-    g (hg_hol.mono (by omega : m + 3 ≤ m + 4))
+    L hL
   obtain ⟨_C_h1, C_hNs, C_hN1s, _hCh1, hChNs, hChN1s, hcorr⟩ :=
-    nm_corr_step_bounds n m Nstar hm K hT hσ0 hσ1 hM_nn H hH g hg_cb
+    nm_corr_step_bounds n m Nstar hm K hT hσ0 hσ1 hM_nn H hH L hL
   obtain ⟨_C_c3, _hCc3, hstep_hol⟩ :=
     corollary_6_6_step_holder n m (m + 3) Nstar hm (by omega) K hT hσ0 hσ1
   obtain ⟨C_ρ, C_B, hCρ_ge1, hCB_pos, hrec⟩ := nm_res_holder_step_rec n m Nstar hm hNstar K hT hσ0
-    hσ1 hM_nn hC68_pos.le H hH g hg_cb hg_hol
+    hσ1 hM_nn hC68_pos.le H hH M_u04 hMu04_nn
   obtain ⟨C_tail, hCtail, htail⟩ := nm_superexp_tail_sum ha_gt1 hχ_gt1
   obtain ⟨C_hi3, hChi3, hhi3⟩ :=
     nm_high_sum_le (show 0 < 3 - a by dsimp only [a]; rw [nmExpA]; norm_num) hχ_gt1
@@ -584,7 +584,30 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
   let Θ_star : ℝ := max Θ₁ (max Θ₂ Θ₃)
   have hΘ_ge2 : 2 ≤ Θ_star := le_max_of_le_left hΘ1_ge2
   refine ⟨Θ_star, M, C_68, hΘ_ge2, hM_nn, hC68_pos,
-    fun {ε θ₀} hε hε1 hθ hΘ_le hboot hR0 ↦ ?_⟩
+    fun {g u0} hu0 hu0_bd ht0_bd {ε θ₀} hε hε1 hθ hΘ_le hboot hR0 ↦ ?_⟩
+  have hu0_m1 := (spatialNorm_mono hu0.spatial_cb.bounded (by omega : m + 1 ≤ m + 6)).trans hu0_bd
+  have hu0_m1_le : spatialNorm n T (m + 1) u0 ≤ M :=
+    hu0_m1.trans (le_add_of_nonneg_right zero_le_one)
+  have hg_cb := hu0.g_cb hT
+  have hg_hol := hu0.g_holder hT hσ0 hσ1
+  have hg5 := (spatialNorm_mono hg_cb.bounded (by omega : m + 5 ≤ m + 6)).trans
+    ((hu0.trace_norm_le hT).trans hu0_bd)
+  have hg2 := (spatialNorm_mono (hg_cb.bounded.mono (by omega : m + 5 ≤ m + 6))
+    (by omega : m + 2 ≤ m + 5)).trans hg5
+  have hL_le : L ≤ M_u04 := le_mul_of_one_le_left hL (by simp)
+  have hhol : ∀ {v : Euc n → ℝ → ℝ}, HasBoundedSpatialDerivs n T (m + 5) v →
+      spatialNorm n T (m + 5) v ≤ L → spatialHolderNorm n T (m + 4) σ v ≤ M_u04 :=
+    fun {_} hv hvL ↦ (spatialHolderNorm_le_of_bounded_succ hv hσ0 hσ1.le).trans
+      (mul_le_mul_of_nonneg_left hvL (by positivity))
+  have hg4 := hhol (hg_cb.bounded.mono (by omega)) hg5
+  have hu4 := hhol (hu0.spatial_cb.bounded.mono (by omega : m + 5 ≤ m + 6))
+    ((spatialNorm_mono hu0.spatial_cb.bounded (by omega)).trans hu0_bd)
+  have hu0_hol4 := hu0.u0_holder hσ0 hσ1
+  have hu0g_hol3 := (hu0_hol4.sub hg_hol).mono (by omega : m + 3 ≤ m + 4)
+  have hug3 : spatialHolderNorm n T (m + 3) σ (fun y s ↦ u0 y s - g y) ≤ M_u0g :=
+    (spatialHolderNorm_mono (hu0_hol4.sub hg_hol) (by omega : m + 3 ≤ m + 4)).trans
+      ((spatialHolderNorm_sub_le hu0_hol4 hg_hol).trans (add_le_add hu4 hg4))
+  have hg3 := hg_hol.mono (by omega : m + 3 ≤ m + 4)
   have hΘ1_le : Θ₁ ≤ θ₀ := (le_max_left _ _).trans hΘ_le
   have hΘ2_le : Θ₂ ≤ θ₀ := ((le_max_left _ _).trans (le_max_right _ _)).trans hΘ_le
   have hΘ3_le : Θ₃ ≤ θ₀ := ((le_max_right _ _).trans (le_max_right _ _)).trans hΘ_le
@@ -617,11 +640,11 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
       have h1 := (spatialNorm_mono ((stSeq j).res_cb.bounded.mono (by omega : m ≤ m + 3))
         hm).trans hRj
       exact h1.trans (Real.rpow_le_one_of_one_le_of_nonpos hθj1 (by linarith))
-    have h68_j := h68 hε hε1 hθj1 (stSeq j).classical hu_j
+    have h68_j := h68 g hg3 hg2 hε hε1 hθj1 (stSeq j).classical hu_j
       ((stSeq j).u_cb.mono (by omega : m + 3 ≤ m + 4))
       ((stSeq j).u_holder.mono (by omega : m + 3 ≤ m + 4))
       (fun _ _ _ ↦ rfl) (stSeq j).res_cb hRj_1 (stSeq j).res_holder hsol_j.1
-    have hcorr_j := hcorr hε hε1 hθj1 ((stSeq j).u_cb.mono (Nat.zero_le _)) hu_j
+    have hcorr_j := hcorr g hg_cb hg5 hε hε1 hθj1 ((stSeq j).u_cb.mono (Nat.zero_le _)) hu_j
       ((stSeq j).u_cb.bounded.mono (by omega : m + 1 ≤ m + 4))
       ((stSeq j).res_cb.mono (by omega : m ≤ m + 3)) hsol_j.1
     have hb_cb := nm_drift_cb hθj1 K hH hg_cb ((stSeq j).u_cb.mono (Nat.zero_le _))
@@ -712,7 +735,7 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
           exact heq ▸ h1
         rw [hdiff_eq]
         exact (spatialNorm_add_le (hu0.spatial_cb.bounded.mono (by omega : m + 1 ≤ m + 6))
-          hsum_bd.1).trans (add_le_add le_rfl (hsum_bd.2.trans (hsum_tail.trans hth1)))
+          hsum_bd.1).trans (add_le_add hu0_m1 (hsum_bd.2.trans (hsum_tail.trans hth1)))
       -- Step 2: high-norm bounds on `u^i` and `u^k - \bar g`
       have hu_high : ∀ i ≤ k, 1 + spatialHolderNorm n T (m + 4) σ (uSeq i) ≤
           C_u4_fac * ε ^ (-p) * θSeq i ^ ((4 - a) / χ) := by
@@ -744,7 +767,7 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
             M_u04 + C_hN1s * C_hi4 * ε ^ (-p) * θSeq i ^ ((4 - a) / χ) := by
           rw [hdiff_eq]
           exact (spatialHolderNorm_add_le hu0_hol4 hsum_hol.1).trans
-            (add_le_add le_rfl (hsum_hol.2.trans hsum_hi4))
+            (add_le_add hu4 (hsum_hol.2.trans hsum_hi4))
         have h1_le : 1 ≤ ε ^ (-p) * θSeq i ^ ((4 - a) / χ) :=
           one_mul (1 : ℝ) ▸ mul_le_mul hep_ge1
             (Real.one_le_rpow (hθSeq_ge1 i) (div_nonneg (by dsimp only [a]; rw [nmExpA]; norm_num)
@@ -801,7 +824,7 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
                 (fun x t ↦ (u0 x t - g x) + ∑ r ∈ Finset.range k, hSeq r x t)
             ≤ M_u0g + C_hNs * C_hi3 * ε ^ (-p) * θSeq k ^ ((3 - a) / χ) :=
               (spatialHolderNorm_add_le hu0g_hol3 hsum_hol.1).trans
-                (add_le_add le_rfl (hsum_hol.2.trans hsum_hi3))
+                (add_le_add hug3 (hsum_hol.2.trans hsum_hi3))
           _ ≤ M_u0g * (ε ^ (-p) * θSeq k ^ ((3 - a) / χ)) +
                 C_hNs * C_hi3 * (ε ^ (-p) * θSeq k ^ ((3 - a) / χ)) :=
               add_le_add hM_le (by rw [mul_assoc (C_hNs * C_hi3)])
@@ -818,7 +841,8 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
             Real.rpow_le_one_of_one_le_of_nonpos (hθSeq_ge1 0)
               (div_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith))
           have hR0h : spatialHolderNorm n T (m + 3) σ (RSeq 0) ≤ M_R0 := by
-            dsimp only [RSeq, nmRes]; rw [nmSeq_zero]; exact (hR0_spec hε hε1).2.2
+            dsimp only [RSeq, nmRes]; rw [nmSeq_zero]
+            exact (hR0_spec hu0 hu0_bd ht0_bd hε hε1).2.2
           have hp_le1 : ε ^ p * θSeq 0 ^ (-d_exp / χ) ≤ 1 :=
             (mul_le_mul hεp1 hθp1 (Real.rpow_nonneg (hθSeq_pos 0).le _) zero_le_one).trans_eq
               (one_mul 1)
@@ -842,7 +866,8 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
           have hRi_m := (ih_j i hik').1
           have hRi_le1 : spatialNorm n T m (RSeq i) ≤ 1 :=
             hRi_m.trans (Real.rpow_le_one_of_one_le_of_nonpos (hθSeq_ge1 i) (by linarith))
-          have hrec_i := hrec hε hε1 (hθSeq_ge1 i) (stSeq i).classical (stSeq i).td0
+          have hrec_i := hrec g hg_cb hg_hol (hg5.trans hL_le) hg4
+            hε hε1 (hθSeq_ge1 i) (stSeq i).classical (stSeq i).td0
             (stSeq i).u_cb (stSeq i).u_holder (ih_j i hik').2 (stSeq i).res_cb
             (stSeq i).res_holder hRi_le1
             (nmCorr_solves hm hT hε hε1 hθ hχ_gt1 hσ0 hσ1 K hH hu0 i).2
@@ -958,7 +983,7 @@ theorem nm_bootstrap_induction (n m Nstar : ℕ) (hm : 1 ≤ m) (hNstar : m + 3 
         have hRk_1 : spatialNorm n T 1 (RSeq k) ≤ 1 :=
           ((spatialNorm_mono ((stSeq k).res_cb.bounded.mono (by omega : m ≤ m + 3)) hm).trans
             hRk_m).trans (Real.rpow_le_one_of_one_le_of_nonpos hθk1 (by linarith))
-        have h68_k := h68 hε hε1 hθk1 (stSeq k).classical hu_k
+        have h68_k := h68 g hg3 hg2 hε hε1 hθk1 (stSeq k).classical hu_k
           ((stSeq k).u_cb.mono (by omega : m + 3 ≤ m + 4))
           ((stSeq k).u_holder.mono (by omega : m + 3 ≤ m + 4))
           (fun _ _ _ ↦ rfl) (stSeq k).res_cb hRk_1 (stSeq k).res_holder
