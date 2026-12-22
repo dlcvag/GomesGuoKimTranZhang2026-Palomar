@@ -199,7 +199,7 @@ can certify a correction from a physics-informed neural network (PINN).
 | `NewtonViscousHJ/Bridge.lean` | Proofs connecting the specification to the internal definitions and estimates |
 | `NewtonViscousHJ/MainTheorems.lean` | Proofs of the six targets and 17 supporting results |
 | `NewtonViscousHJ/Proofs/` | Paper proof modules: 28 modules, 28,138 lines |
-| `NewtonViscousHJ/PaperLib/` | Vendored transitive `PaperLib` cone: 22 modules, 13,944 lines |
+| `NewtonViscousHJ/PaperLib/` | Vendored transitive `PaperLib` cone: 22 modules, 14,120 lines |
 | `comparator.json` | Six comparisons and permitted standard Lean axioms |
 | `formalization.yaml` | Registry metadata (`v0.4`) |
 | `reference/source-manifest.json` | Provenance, line counts, and SHA-256 hashes |
@@ -207,9 +207,10 @@ can certify a correction from a physics-informed neural network (PINN).
 
 ## Provenance
 
-The [Lean code](LICENSE) is licensed under Apache-2.0. The public preprint
-[arXiv:2611.15678](https://arxiv.org/abs/2611.15678) carries the
-[CC BY-NC-ND 4.0 license](https://creativecommons.org/licenses/by-nc-nd/4.0/).
+The [Lean code](LICENSE) is licensed under Apache-2.0. The current public preprint,
+[arXiv:2611.15678v2](https://arxiv.org/abs/2611.15678v2), carries the
+[CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/). The first
+version, v1, was posted under CC BY-NC-ND 4.0.
 The proof development used a 2,652-line snapshot of `main_short.tex`.
 In the [source manifest](reference/source-manifest.json),
 `manuscript` records this original snapshot and `challenge_manuscripts` records the two
@@ -217,8 +218,13 @@ versions used for the table above. Line references within the Lean definitions a
 supporting proofs use the original snapshot. Shared equation labels identify formulas
 whose numbers differ between manuscripts. The repository excludes the raw TeX files.
 
-The 28 modules under `NewtonViscousHJ/Proofs/` come from Google DeepMind's
-`newton-viscous-hj-short` package. It shares proof code with the earlier
+The 28 modules under `NewtonViscousHJ/Proofs/` come from
+`newton-viscous-hj-short`, the authors' formalization of the short manuscript.
+Gemini 4 agents generated it for the authors with the pipeline, the templates
+and the PaperLib library of Google DeepMind's
+[`formal-papers`](https://github.com/google-deepmind/formal-papers) project.
+The file headers follow that project's template. The package is not part of
+the formal-papers repositories. It shares proof code with the earlier
 `arxiv-2611.15678` formalization of the first preprint. The repository builds
 without either external package. In addition to rewriting imports, we
 generalized the kernel assumptions and estimates in `SmoothingKernel.lean`
@@ -226,10 +232,11 @@ and `SpatialSmoothing.lean`, exposed iterate and residual regularity in
 `NashMoserConvergence.lean`, and corrected references in six other modules.
 We also revised the four Nash–Moser proof modules to make the constants in
 Theorem 6.1 uniform over bounded families of initial guesses.
-The 22 modules under `NewtonViscousHJ/PaperLib/` come from
-[`formal-papers`](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib)
-with import-only rewrites. The source manifest records the original paths
-and SHA-256 hashes. The direct Lake dependencies are the public Mathlib and
+The 22 modules under `NewtonViscousHJ/PaperLib/` are copied from Google DeepMind's
+[`formal-papers`](https://github.com/google-deepmind/formal-papers/tree/91adefe6461210c45db016e24d90cbff62062886/PaperLib),
+released under Apache-2.0, with import-only rewrites. Each file starts with a
+notice giving its origin and this change. The source manifest records the
+original paths and SHA-256 hashes. The direct Lake dependencies are the public Mathlib and
 TauCeti packages pinned for Lean 4.36.0.
 
 Diogo A. Gomes supplied the short manuscript and supervised the choice of

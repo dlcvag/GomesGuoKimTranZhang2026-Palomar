@@ -40,13 +40,14 @@ sources:
     type: "paper"
     relationship: "formalizes"
     year: 2026
-    license: "CC-BY-NC-ND-4.0"
+    license: "CC-BY-4.0"
     author_endorsement: "participated"
     location: >-
       Theorems 3.1 and 3.2, Corollary 4.2, and Theorems 5.1, 6.1 and 7.4
       in both main_short.tex and main_revised.tex.
     note: >-
-      The identifier and source license refer to the public arXiv preprint.
+      The identifier and source license refer to version 2 of the public
+      arXiv preprint. Version 1 was posted under CC BY-NC-ND 4.0.
       Theorem 6.1 follows the version submitted for publication, which is
       slightly stronger than Theorem 6.1 in arXiv:2611.15678v2. Both supplied
       manuscripts include the strengthened statement and its consequence
@@ -61,8 +62,11 @@ related_formalizations:
   - id: "newton-viscous-hj-short"
     relationship: "adapts"
     note: >-
-      The 28 modules under NewtonViscousHJ/Proofs/ adapt the Google DeepMind
-      development for the short manuscript. The source manifest records the
+      The 28 modules under NewtonViscousHJ/Proofs/ adapt the authors'
+      formalization of the short manuscript. Gemini 4 agents generated it
+      for the authors with the pipeline, templates and PaperLib library of
+      Google DeepMind's formal-papers project. It is not part of the
+      formal-papers repositories. The source manifest records the
       original paths and SHA-256 hashes. The README describes the changes.
   - id: "arxiv-2611.15678"
     relationship: "other"
@@ -75,6 +79,8 @@ related_formalizations:
     note: >-
       Vendors the 22 transitive PaperLib modules used by the proofs from
       rev 91adefe6461210c45db016e24d90cbff62062886 under NewtonViscousHJ/PaperLib/.
+      PaperLib is released under Apache-2.0. Only the import paths were
+      rewritten, and each vendored file starts with a notice saying so.
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
   - id: "https://github.com/leanprover-community/mathlib4"
@@ -103,8 +109,8 @@ automation:
     - method: "autonomous"
       models: ["Gemini 4"]
       tool_setup: >-
-        The upstream newton-viscous-hj-short package reports autonomous
-        generation of its Lean formalization.
+        The newton-viscous-hj-short package was generated autonomously for
+        the authors with the Google DeepMind formal-papers pipeline.
     - method: "agent"
       models: ["Gemini 4"]
       framework: "Antigravity"

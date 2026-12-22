@@ -6,8 +6,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/Calculus/MultiIndexDeriv.lean",
       "source_sha256": "a4fc9280e907919437362225ef501cc73b58b0ed2e0e96cd21965df23142f774",
-      "sha256": "250d6129684b07a7ea280ba9e80be7484008ef287a9d9c15e6ea6c2fb34c492a",
-      "lines": 558
+      "sha256": "dd5622a4649bd28649f0547a00c40d2990d29844012e6b4179e951d9f3f03941",
+      "lines": 566
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.Calculus.MultiIndexRemainder",
@@ -15,8 +15,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/Calculus/MultiIndexRemainder.lean",
       "source_sha256": "ef29c2baa4d972817fd8be82e2b97dd1e9c2107c4093eccc53eaa1c67fa1c9c3",
-      "sha256": "a7463305d6fef037e6a6f1031e9c5a00a94cf99661d3b9a67f9a763cdaad9413",
-      "lines": 520
+      "sha256": "dda07f4b22923bc7c7c6d182c7015edc4c401f1d381b5121d6507bf83ba664b7",
+      "lines": 528
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.Holder.Equiv",
@@ -24,8 +24,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/Holder/Equiv.lean",
       "source_sha256": "c8670de93b623e352cb9ca5e98584b5c15ccb25912c9017dd8eef227f351c370",
-      "sha256": "c8670de93b623e352cb9ca5e98584b5c15ccb25912c9017dd8eef227f351c370",
-      "lines": 981
+      "sha256": "67aa0d4224bf7ea24d3f2ddad225c5edf936f6fbad0efe36502a0c51540f1080",
+      "lines": 989
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.Matrix.Cholesky",
@@ -33,8 +33,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/Matrix/Cholesky.lean",
       "source_sha256": "ce444ae0ad3279239813d6246d20ac76dbe79e38a6d954768dbba9b1b29aa47a",
-      "sha256": "ce444ae0ad3279239813d6246d20ac76dbe79e38a6d954768dbba9b1b29aa47a",
-      "lines": 867
+      "sha256": "0602d58bcbc48bd25ee5f1ae6b106d437069766785809b361e3e93fe67dcb19d",
+      "lines": 875
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.Matrix.ContinuumStrain",
@@ -42,8 +42,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/Matrix/ContinuumStrain.lean",
       "source_sha256": "ab7daba82e8db93f94ee340cdda89c799aa00d0a49927c198d99d17b584d5ef5",
-      "sha256": "58fb87feee6690e9aed26edf19889ca7058e8e2d5ad3a713ba0944b10f4514ae",
-      "lines": 836
+      "sha256": "90aaa6ad35d13cdb7bf9cd325163c7f91d35044ee74cb2e70bcb3a6b7e3a5486",
+      "lines": 844
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.PDE.Biharmonic",
@@ -51,8 +51,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/PDE/Biharmonic.lean",
       "source_sha256": "f4f3c55482749d555657af1c76cbecd2ed470241037860dba3db2c177bd6bf79",
-      "sha256": "1ee2312419d3b58825535a46429e5b483b2e8860d6c34f563f1c48e6ddc3b1cf",
-      "lines": 1466
+      "sha256": "f8171ac3d01f1ae59902b1021471988cfae6385b85af7d24362fbb09f0b84f48",
+      "lines": 1474
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicCauchyRegularity.SchauderEstimate",
@@ -60,8 +60,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicCauchyRegularity/SchauderEstimate.lean",
       "source_sha256": "545a18fba1a14f576e8aa58e02bc232e4e06b00939d0b78dbd622ea15df334a4",
-      "sha256": "0d2eea599254c2eb1abb5022514f764760f91dab2f906bd92d7a9d98f1db51f3",
-      "lines": 432
+      "sha256": "0932aabcc77e2d96749ac38384e325cc6e2b05c766a3fd777ca908f685988f55",
+      "lines": 440
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.CauchyProblem.Basic",
@@ -69,8 +69,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/CauchyProblem/Basic.lean",
       "source_sha256": "7248e6d30c461bbf69168fb037dc0f09ed9ddb878f30e970daa9d4aff318f6de",
-      "sha256": "7248e6d30c461bbf69168fb037dc0f09ed9ddb878f30e970daa9d4aff318f6de",
-      "lines": 608
+      "sha256": "f49fdd9d1e2bca1130a77f72922f1b8f71a7c5f37ab233486c7449ed48308364",
+      "lines": 616
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.CauchyProblem.Forward",
@@ -78,8 +78,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/CauchyProblem/Forward.lean",
       "source_sha256": "fc2a04bac55c27158113e2d4f2460f7103db0f353dee826e71744079de708411",
-      "sha256": "bc6ea2bb4dfa7d423eecb94fb783094d5de3ffb5f9f6b230c4c584930a30bf15",
-      "lines": 628
+      "sha256": "aa451479d654fd15cefbf77846e34042a2fda178bbbba05b213448c468172633",
+      "lines": 636
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.ParabolicEstimate.Backward",
@@ -87,8 +87,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/ParabolicEstimate/Backward.lean",
       "source_sha256": "8479cd6b2c1221c4ad994c46320a677918c86479bc2ff3f9d3dabb47faf24d80",
-      "sha256": "26ce70e23ac82ee392fd191c09da8eaddae90764efc2f8fcecb332540a7bf30b",
-      "lines": 377
+      "sha256": "c4d704d10bd0bda0d57d21a07e41d47a062ef5c350d19b923d2c2d3a18c5638c",
+      "lines": 385
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.ParabolicEstimate.Basic",
@@ -96,8 +96,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/ParabolicEstimate/Basic.lean",
       "source_sha256": "ecbde60e2fc1520c3aa01292bc14431b5a7931b7b573a21403a6fed7339d7017",
-      "sha256": "efc50a995ef4591b67ccb0058bc6149690f50a07730973406d069c7dc6bffbb5",
-      "lines": 480
+      "sha256": "230f679503ff942c51bcfe0afc6a98c22204e738cd90faa80f11b6a7b25e11ae",
+      "lines": 488
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.ParabolicEstimate.Localization",
@@ -105,8 +105,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/ParabolicEstimate/Localization.lean",
       "source_sha256": "6817ca703f11bd9af6488382c2c243d191254e296d1a66e4e1fd9c7f0b8efc62",
-      "sha256": "6817ca703f11bd9af6488382c2c243d191254e296d1a66e4e1fd9c7f0b8efc62",
-      "lines": 495
+      "sha256": "af384a91f75e07a972f77cba1c0e54ea2496e6530b067955d7cd2e56c319a079",
+      "lines": 503
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Analysis.ParabolicEllipticSchauder.TimeShift",
@@ -114,8 +114,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Analysis/ParabolicEllipticSchauder/TimeShift.lean",
       "source_sha256": "0010445010d80a94543a8c9ed506700be262e46dd38e6fcbe69823f443eda655",
-      "sha256": "e7822fa44ad114be73d8e0686a4d7c2548ff12f36e2c468ae714149ff671d28f",
-      "lines": 1069
+      "sha256": "221317c537ed0d3a0cdf980eb400dcb03dd404baa311a32f356825eaa3ae49e0",
+      "lines": 1077
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Data.Fin.ColexRanking",
@@ -123,8 +123,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Data/Fin/ColexRanking.lean",
       "source_sha256": "698e3ff0c92ec353d2a0f8ba88b3886ee1b6fdef308e66b89581fbcbb4d1b20c",
-      "sha256": "4cd8fa2a72b268edd4485195f4bb66cfb0545dd3af94ca9217c54cf38cd91a85",
-      "lines": 885
+      "sha256": "f98736df76a814bc4db5ecbd538dac693f7ebe7759ae6926d39c2a24ce4830b6",
+      "lines": 893
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Data.Finset.MultiIndex",
@@ -132,8 +132,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Data/Finset/MultiIndex.lean",
       "source_sha256": "a56d69c186ab1fc4386e92dc5358babf3f7cc08eabe5cf501b27e4cfa471611f",
-      "sha256": "a56d69c186ab1fc4386e92dc5358babf3f7cc08eabe5cf501b27e4cfa471611f",
-      "lines": 599
+      "sha256": "46ab162d12407b1a9658f7ee942d77e00de9267d37da88d3163236bcef49223d",
+      "lines": 607
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Data.Finset.MultiIndexOrder",
@@ -141,8 +141,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Data/Finset/MultiIndexOrder.lean",
       "source_sha256": "e23292593b57e9533d3c8e7cf6b9377573e1a45e835277cde2bc2f8c3c2c5e29",
-      "sha256": "175a7797a5946ab9ba668c62e882d3e66dfd5e5dad40a1e222dae7656baa7265",
-      "lines": 531
+      "sha256": "59b4d687a0011e4b55fcab3ac6da4aafe19e0c1c96c223fdc3ef5ff553aab7bf",
+      "lines": 539
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.DeGiorgiStructure.GaussGreen",
@@ -150,8 +150,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/DeGiorgiStructure/GaussGreen.lean",
       "source_sha256": "eba7adf9be2002c8ce2a0c9b4f5ae3301672a8f052fc73a5a4c1991b22e6ba47",
-      "sha256": "2057233d9f17cbe3ec71d46c9e159812c27168a7831131b484d2e17512322892",
-      "lines": 676
+      "sha256": "552db5ff5e54a56d85ab4841f1a906418adc7d0e91b2b971bb7f71160fffc4e4",
+      "lines": 684
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.DeGiorgiStructure.OneDim",
@@ -159,8 +159,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/DeGiorgiStructure/OneDim.lean",
       "source_sha256": "a9da14ca1a10a9a380b014482b3bc4616054e2bb7e6a0dd6b7aa291447f6036d",
-      "sha256": "908b724b6a7b12a759c4400de60afd40ca0c6f2f8bdb03516875f3091ac2dc2d",
-      "lines": 366
+      "sha256": "06cec1f11d7461156067bc5903cba62875a804c6d0d125aca8217a77582a5c81",
+      "lines": 374
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.DeGiorgiStructure.Rectifiability",
@@ -168,8 +168,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/DeGiorgiStructure/Rectifiability.lean",
       "source_sha256": "b8c97ee37249064cd660255b81f547401b3f976d1a30c4e07d6009b0882d6cd1",
-      "sha256": "b458ccf0429645b901acd13a849e95601fb30a067ca004dd7d0ec525f49c1096",
-      "lines": 286
+      "sha256": "c89d18131f714076097df13aa5790248761d66918a2945b89b0b15b858e468ca",
+      "lines": 294
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.ReducedBoundary.Basic",
@@ -177,8 +177,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/ReducedBoundary/Basic.lean",
       "source_sha256": "a579716c06a2a5c78f7fd86205ded544c009f64b168676bba9ef813371f40029",
-      "sha256": "a579716c06a2a5c78f7fd86205ded544c009f64b168676bba9ef813371f40029",
-      "lines": 350
+      "sha256": "a3907552808eded07b649b69c8337dbec8c805bab9d4e1abf271f1cb794a9927",
+      "lines": 358
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.ReducedBoundary.Equivariance",
@@ -186,8 +186,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/ReducedBoundary/Equivariance.lean",
       "source_sha256": "9862f11616eb1c2a07d3c9ce7c67bab46fe44ebbcdec47a1acdb5d4ac76d4eeb",
-      "sha256": "9862f11616eb1c2a07d3c9ce7c67bab46fe44ebbcdec47a1acdb5d4ac76d4eeb",
-      "lines": 575
+      "sha256": "a198079dbbd0a218b3100ed7faf4869de0dd9d3d8467005af53c31d3c1ff3f78",
+      "lines": 583
     },
     {
       "module": "NewtonViscousHJ.PaperLib.Geometry.MeasureTheory.ReducedBoundary.Measurability",
@@ -195,8 +195,8 @@
       "source_rev": "91adefe6461210c45db016e24d90cbff62062886",
       "source_path": "PaperLib/Geometry/MeasureTheory/ReducedBoundary/Measurability.lean",
       "source_sha256": "10d8558c2e2a70d6859a44be133293a99abc8dfdaaa862a76cc9c97884da53ac",
-      "sha256": "10d8558c2e2a70d6859a44be133293a99abc8dfdaaa862a76cc9c97884da53ac",
-      "lines": 359
+      "sha256": "6f604d5cdbf59c22c0d8ec830d8713b3c0c4b2ff74ad1e0350b344ff2ec1d36b",
+      "lines": 367
     },
     {
       "module": "NewtonViscousHJ.Proofs.BieleckiExistence",
@@ -517,7 +517,7 @@
   ],
   "summary": {
     "paperlib_modules": 22,
-    "paperlib_lines": 13944,
+    "paperlib_lines": 14120,
     "proof_modules": 28,
     "proof_lines": 28138,
     "submission_files": 7,

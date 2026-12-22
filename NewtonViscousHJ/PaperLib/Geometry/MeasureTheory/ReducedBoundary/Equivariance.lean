@@ -1,3 +1,11 @@
+/-
+Copied from the PaperLib library of https://github.com/google-deepmind/formal-papers
+(commit 91adefe6461210c45db016e24d90cbff62062886, file
+PaperLib/Geometry/MeasureTheory/ReducedBoundary/Equivariance.lean),
+which is released under the Apache 2.0 license; see the file LICENSE.
+Modified for this repository: the import paths were rewritten to
+`NewtonViscousHJ.PaperLib`. Nothing else was changed.
+-/
 module
 
 public import TauCeti.Analysis.BoundedVariation.ReducedBoundary
