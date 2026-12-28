@@ -19,12 +19,12 @@ $m+6$ satisfy a common bound.
 
 | Result | Statement | Short | Revised | Lean target |
 |---|---|---:|---:|---|
-| Theorem 3.1 | Global geometric convergence of Newton iterates in $L^\infty$ | 556–569 | 732–745 | `theorem_3_1_global_Linfty_convergence` |
-| Theorem 3.2 | Local quadratic convergence in the parabolic Hölder norm | 656–674 | 880–907 | `theorem_3_2_local_quadratic_convergence` |
-| Corollary 4.2 | Policy iteration produces the Newton iterates and inherits both rates | 808–820 | 1111–1125 | `corollary_4_2_policy_convergence` |
-| Theorem 5.1 | Local quadratic convergence for fully nonlinear parabolic equations | 915–936 | 1254–1284 | `theorem_5_1_fully_nonlinear_local_quadratic` |
-| Theorem 6.1 | Small-viscosity Nash–Moser convergence criterion | 1056–1105 | 1488–1541 | `theorem_6_1_nash_moser_criterion` |
-| Theorem 7.4 | A posteriori PINN energy error bound on the torus | 2071–2093 | 2940–2983 | `theorem_7_4_pinn_aposteriori` |
+| Theorem 3.1 | Global geometric convergence of Newton iterates in $L^\infty$ | 576–589 | 732–745 | `theorem_3_1_global_Linfty_convergence` |
+| Theorem 3.2 | Local quadratic convergence in the parabolic Hölder norm | 676–694 | 880–907 | `theorem_3_2_local_quadratic_convergence` |
+| Corollary 4.2 | Policy iteration produces the Newton iterates and inherits both rates | 829–841 | 1111–1125 | `corollary_4_2_policy_convergence` |
+| Theorem 5.1 | Local quadratic convergence for fully nonlinear parabolic equations | 936–957 | 1254–1284 | `theorem_5_1_fully_nonlinear_local_quadratic` |
+| Theorem 6.1 | Small-viscosity Nash–Moser convergence criterion | 1077–1121 | 1488–1541 | `theorem_6_1_nash_moser_criterion` |
+| Theorem 7.4 | A posteriori PINN energy error bound on the torus | 2090–2112 | 2940–2983 | `theorem_7_4_pinn_aposteriori` |
 
 [comparator.json](comparator.json) selects exactly these six statements. Each has one
 intentional `sorry` in the Mathlib-only challenge. [Solution.lean](Solution.lean) imports
@@ -190,24 +190,28 @@ can certify a correction from a physics-informed neural network (PINN).
 ## Deformalization
 
 On 22 December 2026 the challenge was checked against the paper, declaration
-by declaration: [Challenge.lean](Challenge.lean) at commit `5c52a33` (SHA-256
-`cd9de37a…`, unchanged since) against the short manuscript `main_short.tex`
-(SHA-256 `279ec5bf…`). The check covers all 84 declarations, six of them
-theorems, with 40 passages of the paper. Three models worked separately
-(Gemini 4 through Antigravity, Claude Opus 5.5, and GPT-6.3 through Codex).
-Each searched the challenge for Lean pitfalls, read every declaration without
-seeing the paper, and compared the readings with the Lean and the Lean with
-the paper.
+by declaration, and on 28 December 2026 the check was brought up to date with
+the manuscript submitted for publication: [Challenge.lean](Challenge.lean) at
+commit `5c52a33` (SHA-256 `cd9de37a…`, unchanged since) against the short
+manuscript `main_short.tex` (SHA-256 `09cbd47b…`). Among the six statements,
+only the wording of Theorem 6.1 changed between the two dates, and its content
+did not. The check covers all 84 declarations, six of them theorems, with 40
+passages of the paper. Three models worked separately (Gemini 4 through
+Antigravity, Claude Opus 5.5, and GPT-6.3 through Codex). Each searched the
+challenge for Lean pitfalls, read every declaration without seeing the paper,
+and compared the readings with the Lean and the Lean with the paper.
 
 - The pitfall search raised 10 claims. All describe known behaviour that
   leaves the six results unaffected, such as the case $T=0$ in Theorem 7.4.
 - All 252 comparisons of the readings with the Lean agree.
-- The comparison with the paper raised 160 claims and none is open: 113
-  describe known differences, and 47 led to corrections of the reading
+- The comparison with the paper raised 166 claims and none is open: 121
+  describe known differences, and 45 led to corrections of the reading
   document. The challenge was not changed.
 - Two models conclude that the challenge is faithful to the paper. The third
   concludes that it is faithful with differences: Theorems 3.1, 3.2 and 5.1
-  take the classical solution and the Newton sequence as given.
+  take the classical solution and the Newton sequence as given, and the
+  cutoff of the Hamiltonian and the well-posedness of the Newton steps are
+  outside the six statements.
 
 The resulting document quotes the manuscript, so it is kept outside this
 repository.
@@ -279,7 +283,8 @@ recovered all 23 previous statements, including the fixed-guess criterion,
 and derived the estimate in Remark 4 from Theorem 6.1.
 
 Comparator checked the six targets and Lean's default kernel accepted the
-solution. The local macOS run used `--inadvisably-no-sandbox`. Palomar's
+solution. The local macOS run used `--inadvisably-no-sandbox`. It was repeated
+on 28 December 2026, with the Lean sources unchanged and the same result. Palomar's
 sandboxed verification and independent kernel check remain outstanding.
 
 To build the project, run
