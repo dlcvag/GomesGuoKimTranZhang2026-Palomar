@@ -22,6 +22,7 @@ imports only Mathlib and shares its definitions with `NewtonViscousHJ.Spec.Defin
 noncomputable section
 
 namespace NewtonViscousHJ
+set_option maxSynthPendingDepth 3
 
 open Filter Finset MeasureTheory Metric Set Topology
 open scoped BigOperators ContDiff InnerProductSpace NNReal Real
