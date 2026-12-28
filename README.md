@@ -197,9 +197,10 @@ manuscript `main_short.tex` (SHA-256 `09cbd47b…`). Among the six statements,
 only the wording of Theorem 6.1 changed between the two dates, and its content
 did not. The check covers all 84 declarations, six of them theorems, with 40
 passages of the paper. Three models worked separately (Gemini 4 through
-Antigravity, Claude Opus 5.5, and GPT-6.3 through Codex). Each searched the
-challenge for Lean pitfalls, read every declaration without seeing the paper,
-and compared the readings with the Lean and the Lean with the paper.
+Antigravity, Claude Opus 5.5 through Claude Code, and GPT-6, in its version
+6.3, through Codex). Each searched the challenge for Lean pitfalls, read
+every declaration without seeing the paper, and compared the readings with
+the Lean and the Lean with the paper.
 
 - The pitfall search raised 10 claims. All describe known behaviour that
   leaves the six results unaffected, such as the case $T=0$ in Theorem 7.4.
@@ -271,7 +272,10 @@ TauCeti packages pinned for Lean 4.36.0.
 Diogo A. Gomes supplied the short manuscript and supervised the choice of
 results and preparation of the submission. Gemini 4 and GPT-6 agents worked
 on the formalization, proof adaptations, and checks against the manuscripts.
-[formalization.yaml](formalization.yaml) details their roles. The recorded
+Claude agents, through Claude Code, took part in the check of the challenge
+against the short manuscript described under Deformalization, settled its
+claims, corrected the provenance and license statements, and updated this
+documentation. [formalization.yaml](formalization.yaml) details their roles. The recorded
 review was performed by agents.
 
 ## Building and verification

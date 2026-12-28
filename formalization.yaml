@@ -133,6 +133,18 @@ automation:
         submission to Lean's module system and documented the six results.
         Strengthened Theorem 6.1 and its proof to use a common threshold
         and error constant for bounded families of initial guesses.
+    - method: "agent"
+      models: ["Claude Opus 5.5", "Claude Opus 5.6", "Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Checked Challenge.lean against the short manuscript declaration by
+        declaration, as the README describes under Deformalization. Claude
+        Opus 5.5 was one of three independent readers, with Gemini 4 through
+        Antigravity and GPT-6 through Codex. Claude Opus 5.6 and Claude
+        Fable 5.2 settled the readers' claims against the Lean code and the
+        manuscript. Corrected the provenance and license statements, added
+        the origin notices to the vendored PaperLib files, updated the README
+        and the source manifest, and repeated the Comparator run.
     - method: "manual"
       tool_setup: >-
         Diogo A. Gomes provided the revised manuscript main_short.tex and
